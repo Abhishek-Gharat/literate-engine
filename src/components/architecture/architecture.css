@@ -373,8 +373,6 @@
   background: var(--color-surface-dark-hover);
   color: #FFFFFF;
 }
-  color: var(--text-primary);
-}
 
 .rv-key-dot {
   position: absolute;
