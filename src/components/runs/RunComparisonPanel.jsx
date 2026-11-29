@@ -32,8 +32,8 @@ export default function RunComparisonPanel({ runs, currentRun, selectedProject }
     return (
       <div style={{
         padding: '12px 16px',
-        borderBottom: '1px solid rgba(71, 85, 105, 0.3)',
-        background: 'rgba(15, 23, 42, 0.4)'
+        borderBottom: '1px solid var(--border-default)',
+        background: 'var(--bg-surface)'
       }}>
         <div style={{
           display: 'flex',
@@ -45,13 +45,13 @@ export default function RunComparisonPanel({ runs, currentRun, selectedProject }
             <span style={{
               fontSize: '12px',
               fontWeight: 600,
-              color: '#c4b5fd'
+              color: 'var(--accent-default)'
             }}>
               First Run
             </span>
             <span style={{
               fontSize: '11px',
-              color: '#64748b'
+              color: 'var(--text-muted)'
             }}>
               Compare changes after next analysis
             </span>
@@ -67,10 +67,10 @@ export default function RunComparisonPanel({ runs, currentRun, selectedProject }
     return (
       <div style={{
         padding: '12px 16px',
-        borderBottom: '1px solid rgba(71, 85, 105, 0.3)',
-        background: 'rgba(15, 23, 42, 0.4)'
+        borderBottom: '1px solid var(--border-default)',
+        background: 'var(--bg-surface)'
       }}>
-        <span style={{ fontSize: '12px', color: '#94a3b8' }}>
+        <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
           Unable to compare runs
         </span>
       </div>
@@ -95,7 +95,7 @@ export default function RunComparisonPanel({ runs, currentRun, selectedProject }
     summaries.push({
       label: 'Files',
       value: parts.join(' / '),
-      color: fileChanges.added.length > fileChanges.removed.length ? '#4ade80' : '#f87171'
+      color: fileChanges.added.length > fileChanges.removed.length ? 'var(--status-success)' : 'var(--status-error)'
     })
   }
 
@@ -105,7 +105,7 @@ export default function RunComparisonPanel({ runs, currentRun, selectedProject }
     summaries.push({
       label: 'Components',
       value: change > 0 ? `+${change}` : `${change}`,
-      color: change > 0 ? '#4ade80' : '#f87171'
+      color: change > 0 ? 'var(--status-success)' : 'var(--status-error)'
     })
   }
 
@@ -115,7 +115,7 @@ export default function RunComparisonPanel({ runs, currentRun, selectedProject }
     summaries.push({
       label: 'Health',
       value: healthChange > 0 ? `+${healthChange}` : `${healthChange}`,
-      color: healthChange > 0 ? '#4ade80' : '#f87171'
+      color: healthChange > 0 ? 'var(--status-success)' : 'var(--status-error)'
     })
   }
 
@@ -125,13 +125,13 @@ export default function RunComparisonPanel({ runs, currentRun, selectedProject }
       summaries.push({
         label: 'Cycles',
         value: `${cycleChanges.new.length} new`,
-        color: '#f87171'
+        color: 'var(--status-error)'
       })
     } else if (cycleChanges.resolved.length > 0) {
       summaries.push({
         label: 'Cycles',
         value: `${cycleChanges.resolved.length} resolved`,
-        color: '#4ade80'
+        color: 'var(--status-success)'
       })
     }
   }
@@ -141,43 +141,45 @@ export default function RunComparisonPanel({ runs, currentRun, selectedProject }
     summaries.push({
       label: 'Changes',
       value: 'None',
-      color: '#94a3b8'
+      color: 'var(--text-secondary)'
     })
   }
 
   return (
     <div style={{
-      borderBottom: '1px solid rgba(71, 85, 105, 0.3)',
-      background: 'rgba(15, 23, 42, 0.4)'
+      borderBottom: '1px solid var(--border-default)',
+      background: 'var(--bg-surface)'
     }}>
       {/* Compact header row */}
       <div style={{
         padding: '10px 16px',
         display: 'flex',
         alignItems: 'center',
-        justifyContent: 'space-between'
+        justifyContent: 'space-between',
+        flexWrap: 'wrap',
+        gap: '8px'
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <span style={{ fontSize: '13px' }}>📊</span>
           <span style={{
             fontSize: '11px',
-            color: '#64748b',
+            color: 'var(--text-muted)',
             marginRight: '8px'
           }}>
             vs {formatDate(comparison.previousRunDate)}
           </span>
           
           {/* Summary badges */}
-          <div style={{ display: 'flex', gap: '8px' }}>
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
             {summaries.map((s, i) => (
               <span key={i} style={{
                 fontSize: '11px',
                 fontWeight: 600,
                 padding: '2px 8px',
                 borderRadius: '4px',
-                background: 'rgba(30, 41, 59, 0.6)',
+                background: 'var(--bg-surface)',
                 color: s.color,
-                border: `1px solid ${s.color}33`
+                border: '1px solid var(--border-light)'
               }}>
                 {s.label}: {s.value}
               </span>
@@ -186,23 +188,23 @@ export default function RunComparisonPanel({ runs, currentRun, selectedProject }
         </div>
 
         {/* Actions */}
-        <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+        <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
           <button
             onClick={() => setShowEvolution(true)}
             data-testid="evolution-button"
             style={{
               fontSize: '11px',
               fontWeight: '600',
-              color: '#93c5fd',
-              background: 'rgba(59,130,246,0.12)',
-              border: '1px solid rgba(147,197,253,0.3)',
+              color: 'var(--status-info)',
+              background: 'var(--primary-muted)',
+              border: '1px solid var(--color-primary-border)',
               cursor: 'pointer',
               padding: '4px 10px',
               borderRadius: '4px',
               transition: 'all 150ms'
             }}
-            onMouseEnter={(e) => { e.target.style.background = 'rgba(59,130,246,0.25)' }}
-            onMouseLeave={(e) => { e.target.style.background = 'rgba(59,130,246,0.12)' }}
+            onMouseEnter={(e) => { e.target.style.background = 'var(--primary-muted)' }}
+            onMouseLeave={(e) => { e.target.style.background = 'var(--primary-muted)' }}
           >
             ⏱ Evolution
           </button>
@@ -212,16 +214,16 @@ export default function RunComparisonPanel({ runs, currentRun, selectedProject }
             style={{
               fontSize: '11px',
               fontWeight: '600',
-              color: '#c4b5fd',
-              background: 'rgba(124,58,237,0.12)',
-              border: '1px solid rgba(196,181,253,0.3)',
+              color: 'var(--accent-default)',
+              background: 'var(--primary-muted)',
+              border: '1px solid var(--color-primary-border)',
               cursor: 'pointer',
               padding: '4px 10px',
               borderRadius: '4px',
               transition: 'all 150ms'
             }}
-            onMouseEnter={(e) => { e.target.style.background = 'rgba(124,58,237,0.25)' }}
-            onMouseLeave={(e) => { e.target.style.background = 'rgba(124,58,237,0.12)' }}
+            onMouseEnter={(e) => { e.target.style.background = 'var(--primary-muted)' }}
+            onMouseLeave={(e) => { e.target.style.background = 'var(--primary-muted)' }}
           >
             ⚡ Graph Diff
           </button>
@@ -229,7 +231,7 @@ export default function RunComparisonPanel({ runs, currentRun, selectedProject }
             onClick={() => setShowDetails(!showDetails)}
           style={{
             fontSize: '11px',
-            color: '#94a3b8',
+            color: 'var(--text-secondary)',
             background: 'none',
             border: 'none',
             cursor: 'pointer',
@@ -237,8 +239,8 @@ export default function RunComparisonPanel({ runs, currentRun, selectedProject }
             borderRadius: '4px',
             transition: 'color 150ms'
           }}
-          onMouseEnter={(e) => e.target.style.color = '#c4b5fd'}
-          onMouseLeave={(e) => e.target.style.color = '#94a3b8'}
+          onMouseEnter={(e) => e.target.style.color = 'var(--accent-default)'}
+          onMouseLeave={(e) => e.target.style.color = 'var(--text-secondary)'}
         >
           {showDetails ? 'Hide details' : 'Show details'}
         </button>
@@ -266,20 +268,20 @@ export default function RunComparisonPanel({ runs, currentRun, selectedProject }
       {showDetails && (
         <div style={{
           padding: '12px 16px',
-          borderTop: '1px solid rgba(71, 85, 105, 0.2)',
-          background: 'rgba(15, 23, 42, 0.3)'
+          borderTop: '1px solid var(--border-default)',
+          background: 'var(--bg-surface)'
         }}>
           {/* File changes */}
           {(fileChanges.added.length > 0 || fileChanges.removed.length > 0) && (
             <DetailSection>
               <DetailLabel>Files</DetailLabel>
               {fileChanges.added.length > 0 && (
-                <DetailItem color="#4ade80">
+                <DetailItem color="var(--status-success)">
                   +{fileChanges.added.length} added
                 </DetailItem>
               )}
               {fileChanges.removed.length > 0 && (
-                <DetailItem color="#f87171">
+                <DetailItem color="var(--status-error)">
                   -{fileChanges.removed.length} removed
                 </DetailItem>
               )}
@@ -294,17 +296,17 @@ export default function RunComparisonPanel({ runs, currentRun, selectedProject }
             <DetailSection>
               <DetailLabel>Structure</DetailLabel>
               {typeof healthChange === 'number' && (
-                <DetailItem color={healthChange > 0 ? '#4ade80' : '#f87171'}>
+                <DetailItem color={healthChange > 0 ? 'var(--status-success)' : 'var(--status-error)'}>
                   Health: {healthChange > 0 ? '+' : ''}{healthChange}
                 </DetailItem>
               )}
               {metricChanges.totalComponents !== 0 && (
-                <DetailItem color={metricChanges.totalComponents > 0 ? '#4ade80' : '#f87171'}>
+                <DetailItem color={metricChanges.totalComponents > 0 ? 'var(--status-success)' : 'var(--status-error)'}>
                   Components: {metricChanges.totalComponents > 0 ? '+' : ''}{metricChanges.totalComponents}
                 </DetailItem>
               )}
               {metricChanges.totalHooks !== 0 && (
-                <DetailItem color={metricChanges.totalHooks > 0 ? '#4ade80' : '#f87171'}>
+                <DetailItem color={metricChanges.totalHooks > 0 ? 'var(--status-success)' : 'var(--status-error)'}>
                   Hooks: {metricChanges.totalHooks > 0 ? '+' : ''}{metricChanges.totalHooks}
                 </DetailItem>
               )}
@@ -316,12 +318,12 @@ export default function RunComparisonPanel({ runs, currentRun, selectedProject }
             <DetailSection>
               <DetailLabel>Circular Dependencies</DetailLabel>
               {cycleChanges.new.length > 0 && (
-                <DetailItem color="#f87171">
+                <DetailItem color="var(--status-error)">
                   {cycleChanges.new.length} new cycle{cycleChanges.new.length > 1 ? 's' : ''}
                 </DetailItem>
               )}
               {cycleChanges.resolved.length > 0 && (
-                <DetailItem color="#4ade80">
+                <DetailItem color="var(--status-success)">
                   {cycleChanges.resolved.length} resolved
                 </DetailItem>
               )}
@@ -332,7 +334,7 @@ export default function RunComparisonPanel({ runs, currentRun, selectedProject }
           {!hasFileChanges && !hasComponentChanges && !hasCycleChanges && (
             <div style={{
               fontSize: '12px',
-              color: '#94a3b8',
+              color: 'var(--text-secondary)',
               textAlign: 'center',
               padding: '8px'
             }}>
@@ -364,7 +366,7 @@ function DetailLabel({ children }) {
     <span style={{
       fontSize: '11px',
       fontWeight: 600,
-      color: '#64748b',
+      color: 'var(--text-muted)',
       textTransform: 'uppercase',
       letterSpacing: '0.5px',
       minWidth: '80px'
@@ -378,7 +380,7 @@ function DetailItem({ children, color }) {
   return (
     <span style={{
       fontSize: '12px',
-      color: color || '#cbd5e1'
+      color: color || 'var(--text-primary)'
     }}>
       {children}
     </span>

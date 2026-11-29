@@ -7,7 +7,7 @@ import ChatErrorMessage from './ChatErrorMessage'
 /**
  * ChatMessages - Message list component
  */
-export default function ChatMessages({ messages, loading, error, hasNode, onQuickSend }) {
+export default function ChatMessages({ messages, loading, error, hasNode, onQuickSend, onRetry }) {
   return (
     <div style={{
       flex: 1,
@@ -22,16 +22,16 @@ export default function ChatMessages({ messages, loading, error, hasNode, onQuic
       ) : (
         <>
           {messages.map((msg) => (
-            <ChatMessage key={msg.id} msg={msg} />
+            <ChatMessage key={msg.id} msg={msg} onRetry={onRetry} />
           ))}
 
           {loading && messages[messages.length - 1]?.role === 'user' && (
             <ChatLoadingIndicator />
           )}
 
-          {error && <ChatErrorMessage error={error} />}
         </>
       )}
+      {error && <ChatErrorMessage error={error} onRetry={onRetry} />}
     </div>
   )
 }

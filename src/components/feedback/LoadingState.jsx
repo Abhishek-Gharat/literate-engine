@@ -18,7 +18,7 @@ export default function LoadingState({ icon = '⏳', message = 'Loading...', tes
       }}
     >
       <div style={{ fontSize: '32px', marginBottom: '12px' }}>{icon}</div>
-      <div style={{ fontSize: '13px', color: '#94a3b8' }}>{message}</div>
+      <div style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>{message}</div>
     </div>
   )
 }

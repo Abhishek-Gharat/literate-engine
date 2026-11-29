@@ -1,114 +1,141 @@
-/* ── JS Color Tokens (single source of truth) ── */
+/* ── Single-Source-of-Truth Token Bridge ─────────────────────────────────────
+ * Canonical values live in src/styles/tokens/colors.css.
+ * In browser environments, COLORS properties dynamically read computed CSS
+ * custom properties from :root so editing colors.css updates JS consumers too.
+ * Fallbacks below are used only in non-DOM (Node/SSR) environments.
+ * ──────────────────────────────────────────────────────────────────────────── */
+
+export function readCssToken(name, fallback) {
+  if (typeof document !== 'undefined' && typeof getComputedStyle === 'function') {
+    const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+    if (value) return value
+  }
+  return fallback
+}
+
+function tokenObj(entries) {
+  const obj = {}
+  for (const [key, [cssVar, fallback]] of Object.entries(entries)) {
+    Object.defineProperty(obj, key, {
+      enumerable: true,
+      get: () => readCssToken(cssVar, fallback),
+    })
+  }
+  return obj
+}
+
 export const COLORS = {
-  primary: {
-    DEFAULT: '#818cf8',
-    light: '#a5b4fc',
-    dark: '#6366f1',
-    muted: 'rgba(99,102,241,0.16)',
-    border: 'rgba(129,140,248,0.35)',
-  },
-  bg: {
-    main: '#07090e',
-    panel: 'rgba(13,16,25,0.85)',
-    card: 'rgba(20,25,38,0.72)',
-    input: 'rgba(15,19,30,0.85)',
-    hover: 'rgba(30,38,58,0.65)',
-    surface: '#0a0d15',
-    elevated: '#131724',
-  },
-  border: {
-    DEFAULT: 'rgba(255,255,255,0.09)',
-    light: 'rgba(255,255,255,0.18)',
-    muted: 'rgba(255,255,255,0.05)',
-    medium: 'rgba(255,255,255,0.22)',
-    subtle: 'rgba(255,255,255,0.10)',
-  },
-  text: {
-    primary: '#f8fafc',
-    secondary: '#94a3b8',
-    muted: '#64748b',
-    dark: '#475569',
-  },
-  accent: {
-    DEFAULT: '#818cf8',
-    dim: '#6366f1',
-    bright: '#a5b4fc',
-  },
-  node: {
-    root: '#f8fafc',
-    entry: '#22d3ee',
-    component: '#10b981',
-    hook: '#f43f5e',
-    context: '#a855f7',
-    page: '#38bdf8',
-    external: '#94a3b8',
-    index: '#a855f7',
-  },
-  status: {
-    success: '#0cce6b',
-    error: '#ff5c5c',
-    warning: '#f5a623',
-    info: '#38bdf8',
-  },
-  edge: {
-    DEFAULT: 'rgba(148,163,184,0.32)',
-    cyclic: '#ff5c5c',
-    cyclicBg: 'rgba(255,92,92,0.20)',
-  },
-  glass: {
-    bg: 'rgba(13,16,25,0.78)',
-    bgHeavy: 'rgba(9,11,18,0.94)',
-    border: 'rgba(255,255,255,0.09)',
-    borderHeavy: 'rgba(255,255,255,0.16)',
-  },
+  primary: tokenObj({
+    DEFAULT: ['--color-action-primary', '#075C68'],
+    light: ['--color-action-primary-light', '#0E7490'],
+    dark: ['--color-action-primary-hover', '#064B55'],
+    muted: ['--color-action-primary-muted', '#E1F0F2'],
+    border: ['--color-action-primary-border', '#8FBFC6'],
+  }),
+  bg: tokenObj({
+    main: ['--color-bg-app', '#E4E8ED'],
+    canvas: ['--color-surface-canvas', '#E8EDF2'],
+    panel: ['--color-surface-primary', '#FFFFFF'],
+    card: ['--color-surface-primary', '#FFFFFF'],
+    input: ['--color-surface-input', '#F8FAFC'],
+    hover: ['--color-surface-hover', '#E5EAF0'],
+    surface: ['--color-surface-primary', '#FFFFFF'],
+    elevated: ['--color-surface-elevated', '#FFFFFF'],
+  }),
+  border: tokenObj({
+    DEFAULT: ['--color-border-subtle', '#CBD4DD'],
+    light: ['--color-border-default', '#AAB5C0'],
+    muted: ['--color-border-muted', '#D8E0E7'],
+    medium: ['--color-border-strong', '#7D8C9B'],
+    subtle: ['--color-border-subtle', '#CBD4DD'],
+  }),
+  text: tokenObj({
+    primary: ['--color-text-primary', '#101820'],
+    secondary: ['--color-text-secondary', '#394653'],
+    muted: ['--color-text-muted', '#4E5D6C'],
+    dark: ['--color-text-muted', '#4E5D6C'],
+  }),
+  accent: tokenObj({
+    DEFAULT: ['--color-action-primary', '#075C68'],
+    dim: ['--color-action-primary-hover', '#064B55'],
+    bright: ['--color-action-primary-light', '#0E7490'],
+  }),
+  node: tokenObj({
+    root: ['--color-graph-node-root', '#18242F'],
+    entry: ['--color-graph-node-page', '#075C68'],
+    component: ['--color-graph-node-component', '#0F766E'],
+    hook: ['--color-graph-node-hook', '#A16207'],
+    context: ['--color-graph-node-context', '#335C7A'],
+    page: ['--color-graph-node-page', '#075C68'],
+    external: ['--color-graph-node-external', '#526273'],
+    index: ['--color-graph-node-index', '#335C7A'],
+  }),
+  status: tokenObj({
+    success: ['--color-status-success', '#0F766E'],
+    error: ['--color-status-error', '#B42318'],
+    warning: ['--color-status-warning', '#A16207'],
+    info: ['--color-status-info', '#075C68'],
+  }),
+  edge: tokenObj({
+    DEFAULT: ['--color-graph-edge', '#5D6E7E'],
+    cyclic: ['--color-graph-edge-cyclic', '#B42318'],
+    proposed: ['--color-graph-edge-proposed', '#0F766E'],
+    cyclicBg: ['--color-graph-edge-cyclic-bg', '#FDECEC'],
+  }),
+  glass: tokenObj({
+    bg: ['--color-surface-primary', '#FFFFFF'],
+    bgHeavy: ['--color-surface-primary', '#FFFFFF'],
+    border: ['--color-border-subtle', '#CBD4DD'],
+    borderHeavy: ['--color-border-default', '#AAB5C0'],
+  }),
   glow: {
-    accent: 'rgba(99,102,241,0.20)',
-    accentStrong: 'rgba(99,102,241,0.45)',
-    accentPulse: 'rgba(129,140,248,0.65)',
+    accent: 'rgba(7,92,104,0.10)',
+    accentStrong: 'rgba(7,92,104,0.18)',
+    accentPulse: 'rgba(7,92,104,0.24)',
   },
 }
 
 /* ── CSS Variable names ── */
 export const CSS_VARS = {
-  primary:        'var(--color-primary)',
-  primaryLight:   'var(--color-primary-light)',
-  primaryDark:    'var(--color-primary-dark)',
-  primaryMuted:   'var(--color-primary-muted)',
-  primaryBorder:  'var(--color-primary-border)',
-  bgMain:         'var(--bg-main)',
-  bgPanel:        'var(--bg-panel)',
-  bgCard:         'var(--bg-card)',
-  bgInput:        'var(--bg-input)',
-  bgHover:        'var(--bg-hover)',
-  bgSurface:      'var(--bg-surface)',
-  bgElevated:     'var(--bg-elevated)',
-  borderDefault:  'var(--border-default)',
-  borderLight:    'var(--border-light)',
-  borderMuted:    'var(--border-muted)',
-  borderMedium:   'var(--border-medium)',
-  borderSubtle:   'var(--border-subtle)',
-  textPrimary:    'var(--text-primary)',
-  textSecondary:  'var(--text-secondary)',
-  textMuted:      'var(--text-muted)',
-  accentDefault:  'var(--accent-default)',
-  accentDim:      'var(--accent-dim)',
-  accentBright:   'var(--accent-bright)',
-  nodeRoot:       'var(--node-root)',
-  nodeComponent:  'var(--node-component)',
-  nodeHook:       'var(--node-hook)',
-  nodePage:       'var(--node-page)',
-  nodeExternal:   'var(--node-external)',
-  nodeIndex:      'var(--node-index)',
-  statusSuccess:  'var(--status-success)',
-  statusError:    'var(--status-error)',
-  statusWarning:  'var(--status-warning)',
-  statusInfo:     'var(--status-info)',
-  edgeDefault:    'var(--edge-default)',
-  edgeCyclic:     'var(--edge-cyclic)',
-  glassBg:        'var(--glass-bg)',
-  glassBgHeavy:   'var(--glass-bg-heavy)',
-  glassBorder:    'var(--glass-border)',
-  glassBorderHeavy: 'var(--glass-border-heavy)',
+  primary:        'var(--color-action-primary)',
+  primaryLight:   'var(--color-action-primary-light)',
+  primaryDark:    'var(--color-action-primary-hover)',
+  primaryMuted:   'var(--color-action-primary-muted)',
+  primaryBorder:  'var(--color-action-primary-border)',
+  bgMain:         'var(--color-bg-app)',
+  bgPanel:        'var(--color-surface-primary)',
+  bgCard:         'var(--color-surface-primary)',
+  bgInput:        'var(--color-surface-input)',
+  bgHover:        'var(--color-surface-hover)',
+  bgSurface:      'var(--color-surface-primary)',
+  bgElevated:     'var(--color-surface-elevated)',
+  borderDefault:  'var(--color-border-default)',
+  borderLight:    'var(--color-border-subtle)',
+  borderMuted:    'var(--color-border-muted)',
+  borderMedium:   'var(--color-border-strong)',
+  borderSubtle:   'var(--color-border-subtle)',
+  textPrimary:    'var(--color-text-primary)',
+  textSecondary:  'var(--color-text-secondary)',
+  textMuted:      'var(--color-text-muted)',
+  accentDefault:  'var(--color-action-primary)',
+  accentDim:      'var(--color-action-primary-hover)',
+  accentBright:   'var(--color-action-primary-light)',
+  nodeRoot:       'var(--color-graph-node-root)',
+  nodeComponent:  'var(--color-graph-node-component)',
+  nodeHook:       'var(--color-graph-node-hook)',
+  nodePage:       'var(--color-graph-node-page)',
+  nodeExternal:   'var(--color-graph-node-external)',
+  nodeIndex:      'var(--color-graph-node-index)',
+  statusSuccess:  'var(--color-status-success)',
+  statusError:    'var(--color-status-error)',
+  statusWarning:  'var(--color-status-warning)',
+  statusInfo:     'var(--color-status-info)',
+  edgeDefault:    'var(--color-graph-edge)',
+  edgeCyclic:     'var(--color-graph-edge-cyclic)',
+  glassBg:        'var(--color-surface-primary)',
+  glassBgHeavy:   'var(--color-surface-primary)',
+  glassBorder:    'var(--color-border-subtle)',
+  glassBorderHeavy: 'var(--color-border-default)',
   glowAccent:     'var(--glow-accent)',
   glowAccentStrong: 'var(--glow-accent-strong)',
   glowAccentPulse: 'var(--glow-accent-pulse)',
@@ -127,41 +154,46 @@ export const SPACING = {
 
 export const LAYOUT = {
   sidebar: {
-    left: '260px',
-    right: '320px',
-    project: '480px',
-    runs: '300px',
+    left: '222px',
+    right: '270px',
+    project: '440px',
+    runs: '280px',
     detail: '380px',
   },
   height: {
-    topBar: '48px',
-    panel: '100vh',
+    topBar: '56px',
+    statusBar: '28px',
+    panel: '100dvh',
   },
   zIndex: {
     base: 0,
-    dropdown: 10,
-    sticky: 20,
-    modal: 50,
+    dropdown: 20,
+    sticky: 30,
+    modal: 60,
     overlay: 100,
   },
 }
 
+export const BORDER_RADIUS = {
+  sm: '4px',
+  md: '6px',
+  lg: '8px',
+  xl: '10px',
+  full: '999px',
+}
+
 export const TYPOGRAPHY = {
   fontFamily: {
-    sans: "'Inter', system-ui, -apple-system, sans-serif",
-    serif: "'DM Serif Display', Georgia, serif",
-    mono: "'JetBrains Mono', 'Fira Code', monospace",
+    sans: "Inter, 'Segoe UI', system-ui, -apple-system, sans-serif",
+    mono: "'JetBrains Mono', 'SFMono-Regular', Consolas, monospace",
   },
   size: {
-    xs: '10px',
-    sm: '11px',
-    md: '12px',
-    lg: '13px',
-    xl: '14px',
-    '2xl': '15px',
-    '3xl': '16px',
-    '4xl': '18px',
-    '5xl': '22px',
+    xs: '12px',
+    sm: '13px',
+    base: '14px',
+    md: '15px',
+    lg: '16px',
+    xl: '18px',
   },
   weight: {
     light: '300',
@@ -171,13 +203,11 @@ export const TYPOGRAPHY = {
   },
 }
 
-export const BORDER_RADIUS = {
-  sm: '4px',
-  md: '6px',
-  lg: '8px',
-  xl: '10px',
-  '2xl': '12px',
-  full: '9999px',
+export const SHADOWS = {
+  xs: '0 1px 2px rgba(16, 24, 32, 0.06)',
+  sm: '0 2px 6px rgba(16, 24, 32, 0.08)',
+  md: '0 6px 16px rgba(16, 24, 32, 0.12)',
+  lg: '0 12px 28px rgba(16, 24, 32, 0.16)',
 }
 
 export const TRANSITIONS = {

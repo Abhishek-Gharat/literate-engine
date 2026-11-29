@@ -9,8 +9,8 @@ export default function StatBadge({ label, color, icon, isWarning }) {
     <span
       style={{
         padding: '4px 11px',
-        background: `${color}14`,
-        border: `1px solid ${color}35`,
+        background: 'var(--primary-muted)',
+        border: '1px solid var(--border-light)',
         borderRadius: '999px',
         fontSize: '11.5px',
         color: color,
@@ -18,11 +18,6 @@ export default function StatBadge({ label, color, icon, isWarning }) {
         display: 'inline-flex',
         alignItems: 'center',
         gap: '6px',
-        backdropFilter: 'blur(8px)',
-        WebkitBackdropFilter: 'blur(8px)',
-        boxShadow: isWarning
-          ? `0 0 12px ${color}35`
-          : `0 2px 8px rgba(0, 0, 0, 0.25)`,
         transition: 'all 0.15s ease',
         userSelect: 'none',
       }}
@@ -33,7 +28,7 @@ export default function StatBadge({ label, color, icon, isWarning }) {
           height: '6px',
           borderRadius: '50%',
           background: color,
-          boxShadow: `0 0 6px ${color}`,
+          boxShadow: 'none',
           display: 'inline-block',
           animation: isWarning ? 'pulseGlow 1.5s ease-in-out infinite' : 'none',
         }}
@@ -70,19 +65,19 @@ function StatsDisplay({ stats }) {
   if (!stats) return null
 
   const items = [
-    { label: `${stats.totalFiles} files`, color: '#38bdf8' },
-    { label: `${stats.totalComponents} components`, color: '#10b981' },
-    { label: `${stats.totalHooks} hooks`, color: '#f43f5e' },
+    { label: `${stats.totalFiles} files`, color: 'var(--status-info)' },
+    { label: `${stats.totalComponents} components`, color: 'var(--status-success)' },
+    { label: `${stats.totalHooks} hooks`, color: 'var(--status-error)' },
     stats.cyclesFound > 0
       ? {
           label: `${stats.cyclesFound} cycle${stats.cyclesFound === 1 ? '' : 's'}`,
-          color: '#f43f5e',
+          color: 'var(--status-error)',
           icon: '⚠',
           isWarning: true,
         }
       : {
           label: 'Clean DAG',
-          color: '#10b981',
+          color: 'var(--status-success)',
           icon: '✓',
         },
   ]

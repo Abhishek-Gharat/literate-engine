@@ -76,6 +76,24 @@ test('usage propagates through re-export barrels', () => {
   assert.deepEqual(barrel.deadExports.sort(), ['ghost'])
 })
 
+test('exports used only inside their own module are not reported dead', () => {
+  const result = analyzeProject([
+    { name: 'src/helper.js', content: 'export function usedLocally() { return 1 }\nexport function neverUsed() { return 2 }\nusedLocally()' },
+  ])
+  const helper = result.nodes.find(n => n.id === 'src/helper.js')
+  assert.deepEqual(helper.deadExports, ['neverUsed'])
+  assert.deepEqual(helper.exportUsage.local, ['usedLocally'])
+})
+
+test('public entry-point exports are disclosed as public, not dead', () => {
+  const result = analyzeProject([
+    { name: 'src/index.js', content: 'export function setup() { return 1 }' },
+  ])
+  const entry = result.nodes.find(n => n.id === 'src/index.js')
+  assert.deepEqual(entry.deadExports, [])
+  assert.deepEqual(entry.exportUsage.public, ['setup'])
+})
+
 test('clean project reports zero dead exports and full health score', () => {
   const result = analyzeProject([
     {

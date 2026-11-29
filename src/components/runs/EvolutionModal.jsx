@@ -7,9 +7,9 @@ const NODE_WIDTH = 170
 const NODE_HEIGHT = 50
 
 const STATUS_STYLE = {
-  base: { border: '1px solid rgba(255,255,255,0.25)', color: '#e2e2e2', bg: '#1a1a1a' },
-  added: { border: '1px solid #22c55e', color: '#4ade80', bg: '#22c55e1f' },
-  unchanged: { border: '1px solid rgba(255,255,255,0.12)', color: '#8a8a8a', bg: '#141414' },
+  base: { border: '1px solid var(--border-light)', color: 'var(--text-primary)', bg: 'var(--bg-surface)' },
+  added: { border: '1px solid var(--status-success)', color: 'var(--status-success)', bg: 'var(--bg-card)' },
+  unchanged: { border: '1px solid var(--border-default)', color: 'var(--text-muted)', bg: 'var(--bg-hover)' },
 }
 
 function layout(nodes) {
@@ -76,10 +76,10 @@ export default function EvolutionModal({ runs = [], onClose }) {
         position: 'fixed',
         inset: 0,
         zIndex: 2000,
-        background: 'rgba(0,0,0,0.88)',
+        background: 'var(--bg-main)',
         display: 'flex',
         flexDirection: 'column',
-        padding: '24px'
+        padding: '20px'
       }}
     >
       <div style={{
@@ -91,10 +91,10 @@ export default function EvolutionModal({ runs = [], onClose }) {
         gap: '16px'
       }}>
         <div>
-          <div style={{ fontSize: '16px', fontWeight: '700', color: '#ffffff' }}>
-            ⏱ Evolution Time-Traveller
+          <div style={{ fontSize: '16px', fontWeight: '700', color: 'var(--text-primary)' }}>
+            Evolution Time-Traveller
           </div>
-          <div style={{ fontSize: '12px', color: '#94a3b8', marginTop: '2px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '2px' }}>
             Step {stepIndex + 1} / {steps.length} · {new Date(step.run.createdAt).toLocaleString()}
           </div>
         </div>
@@ -103,30 +103,30 @@ export default function EvolutionModal({ runs = [], onClose }) {
           <Chip label={`${step.summary.totalFiles} files`} />
           <Chip label={`${step.summary.components} comps`} />
           {healthScore !== null && (
-            <Chip label={`♥ ${healthScore}`} color="#f5a623" />
+            <Chip label={`♥ ${healthScore}`} color="var(--status-warning)" />
           )}
           {step.summary.addedCount > 0 && (
-            <Chip label={`+${step.summary.addedCount}`} color="#22c55e" />
+            <Chip label={`+${step.summary.addedCount}`} color="var(--status-success)" />
           )}
           {step.removed.length > 0 && (
-            <Chip label={`-${step.removed.length}`} color="#ef4444" />
+            <Chip label={`-${step.removed.length}`} color="var(--status-error)" />
           )}
           <button
             onClick={onClose}
             data-testid="evolution-close"
             style={{
               width: '32px', height: '32px',
-              background: '#1a1a1a',
-              border: '1px solid rgba(255,255,255,0.15)',
+              background: 'var(--bg-surface)',
+              border: '1px solid var(--border-light)',
               borderRadius: '8px',
-              color: '#ededed', cursor: 'pointer',
+              color: 'var(--text-primary)', cursor: 'pointer',
               fontSize: '16px', lineHeight: 1
             }}
           >×</button>
         </div>
       </div>
 
-      <div style={{ flex: 1, minHeight: 0, border: '1px solid rgba(255,255,255,0.12)', borderRadius: '12px', overflow: 'hidden' }}>
+      <div style={{ flex: 1, minHeight: 0, border: '1px solid var(--border-default)', borderRadius: '12px', overflow: 'hidden' }}>
         <ReactFlowProvider>
           <StepCanvas step={step} />
         </ReactFlowProvider>
@@ -147,9 +147,9 @@ export default function EvolutionModal({ runs = [], onClose }) {
             width: '40px',
             height: '40px',
             borderRadius: '50%',
-            background: playing ? '#e2e2e2' : '#ffffff',
+            background: 'var(--accent-default)',
             border: 'none',
-            color: '#000000',
+            color: 'var(--bg-surface)',
             fontSize: '14px',
             fontWeight: '800',
             cursor: steps.length < 2 ? 'not-allowed' : 'pointer',
@@ -170,9 +170,9 @@ export default function EvolutionModal({ runs = [], onClose }) {
             }
             setStepIndex(Number(e.target.value))
           }}
-          style={{ flex: 1, accentColor: '#ffffff' }}
+          style={{ flex: 1, accentColor: 'var(--accent-default)' }}
         />
-        <span style={{ fontSize: '11px', color: '#6b6b6b', fontFamily: 'monospace', whiteSpace: 'nowrap' }}>
+        <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'monospace', whiteSpace: 'nowrap' }}>
           green = new since previous run · grey ghost = removed
         </span>
       </div>
@@ -212,9 +212,9 @@ function StepCanvas({ step }) {
         data: { label: node.data?.label || node.id },
         style: {
           background: 'transparent',
-          border: '1px dashed #ef444488',
+          border: '1px dashed var(--status-error)',
           borderRadius: '7px',
-          color: '#ef4444aa',
+          color: 'var(--status-error)',
           fontSize: '10px',
           fontFamily: "'JetBrains Mono', monospace",
           width: NODE_WIDTH,
@@ -229,7 +229,7 @@ function StepCanvas({ step }) {
         id: `evo-${edge.id || `${edge.source}__${edge.target}`}`,
         source: edge.source,
         target: edge.target,
-        style: { stroke: 'rgba(255,255,255,0.08)', strokeWidth: 1 },
+        style: { stroke: 'var(--border-default)', strokeWidth: 1 },
       }))
 
     return { flowNodes, flowEdges }
@@ -247,7 +247,7 @@ function StepCanvas({ step }) {
       elementsSelectable={false}
       proOptions={{ hideAttribution: true }}
     >
-      <Background color="rgba(255,255,255,0.06)" gap={24} size={1} />
+      <Background color="var(--border-default)" gap={24} size={1} />
     </ReactFlow>
   )
 }
@@ -258,11 +258,11 @@ function Chip({ label, color }) {
       fontSize: '11px',
       fontWeight: '600',
       fontFamily: 'monospace',
-      color: color || '#94a3b8',
+      color: color || 'var(--text-secondary)',
       padding: '3px 9px',
       borderRadius: '999px',
-      border: `1px solid ${color ? `${color}44` : 'rgba(255,255,255,0.15)'}`,
-      background: color ? `${color}12` : 'rgba(30,41,59,0.6)'
+      border: '1px solid var(--border-light)',
+      background: 'var(--bg-surface)'
     }}>{label}</span>
   )
 }

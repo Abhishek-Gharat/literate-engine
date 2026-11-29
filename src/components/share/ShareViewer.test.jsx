@@ -56,6 +56,27 @@ describe('ShareViewer', () => {
     expect(screen.getByRole('link', { name: /Open ReactViz/i })).toHaveAttribute('href', '/')
   })
 
+  test('renders statistics values when the run has stats', async () => {
+    getRun.mockResolvedValue(makeRun())
+    render(<ShareViewer runId="run-1" />)
+
+    await waitFor(() => {
+      expect(screen.getByText('2 files')).toBeInTheDocument()
+    })
+    expect(screen.getByText('5 components')).toBeInTheDocument()
+  })
+
+  test('shows an unavailable message when the run has no stats', async () => {
+    const run = makeRun()
+    delete run.stats
+    getRun.mockResolvedValue(run)
+    render(<ShareViewer runId="run-1" />)
+
+    await waitFor(() => {
+      expect(screen.getByText(/Statistics unavailable for this snapshot/i)).toBeInTheDocument()
+    })
+  })
+
   test('shows a friendly error when the run does not exist', async () => {
     getRun.mockRejectedValue(new Error('not found'))
     render(<ShareViewer runId="missing" />)
@@ -64,6 +85,14 @@ describe('ShareViewer', () => {
       expect(screen.getByText(/could not be found/i)).toBeInTheDocument()
     })
     expect(screen.queryByTestId('stub-canvas')).not.toBeInTheDocument()
+  })
+
+  test('discloses that anyone with the link can view the shared run', async () => {
+    getRun.mockResolvedValue(makeRun())
+    render(<ShareViewer runId="run-1" />)
+    await waitFor(() => {
+      expect(screen.getByText(/anyone with this link can view/i)).toBeInTheDocument()
+    })
   })
 
   test('explains when a run has no graph data', async () => {

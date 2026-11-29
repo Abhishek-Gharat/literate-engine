@@ -2,8 +2,8 @@
 import { motion as Motion } from 'motion/react'
 
 /**
- * AnimateTabs - Spring-animated segmented tab control from Animate UI registry pattern.
- * Uses layoutId to smoothly slide the pill background beneath the active tab.
+ * AnimateTabs - Spring-animated segmented tab control.
+ * Uses layoutId to smoothly slide the surface beneath the active tab.
  */
 export function AnimateTabs({
   tabs,
@@ -19,10 +19,10 @@ export function AnimateTabs({
       style={{
         display: 'inline-flex',
         alignItems: 'center',
-        background: 'rgba(255, 255, 255, 0.04)',
+        background: 'var(--bg-input)',
         padding: '3px',
-        borderRadius: '10px',
-        border: '1px solid rgba(255, 255, 255, 0.07)',
+        borderRadius: '8px',
+        border: '1px solid var(--border-default)',
         position: 'relative',
         ...containerStyle,
       }}
@@ -37,11 +37,11 @@ export function AnimateTabs({
               position: 'relative',
               padding: '6px 14px',
               fontSize: '12px',
-              fontWeight: isActive ? '700' : '500',
-              color: isActive ? '#ffffff' : '#94a3b8',
+              fontWeight: isActive ? '600' : '500',
+              color: isActive ? 'var(--text-primary)' : 'var(--text-secondary)',
               background: 'transparent',
               border: 'none',
-              borderRadius: '7px',
+              borderRadius: '6px',
               cursor: 'pointer',
               zIndex: 1,
               transition: 'color 0.18s ease',
@@ -64,10 +64,10 @@ export function AnimateTabs({
                 style={{
                   position: 'absolute',
                   inset: 0,
-                  background: 'rgba(255, 255, 255, 0.12)',
-                  borderRadius: '7px',
-                  border: '1px solid rgba(255, 255, 255, 0.14)',
-                  boxShadow: '0 2px 10px rgba(0, 0, 0, 0.35)',
+                  background: 'var(--bg-surface)',
+                  borderRadius: '6px',
+                  border: '1px solid var(--border-default)',
+                  boxShadow: '0 1px 2px rgba(27, 32, 40, 0.06)',
                   zIndex: -1,
                 }}
               />
@@ -80,8 +80,8 @@ export function AnimateTabs({
                   fontSize: '10px',
                   padding: '1px 6px',
                   borderRadius: '999px',
-                  background: isActive ? 'rgba(99, 102, 241, 0.4)' : 'rgba(255, 255, 255, 0.06)',
-                  color: isActive ? '#c7d2fe' : '#64748b',
+                  background: isActive ? 'var(--primary-muted)' : 'var(--bg-hover)',
+                  color: isActive ? 'var(--accent-default)' : 'var(--text-muted)',
                 }}
               >
                 {tab.badge}

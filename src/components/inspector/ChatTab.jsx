@@ -8,9 +8,11 @@ export default function ChatTab({
   error,
   input,
   hasNode,
+  contextMeta = null,
   onInputChange,
   onSend,
-  onQuickSend
+  onQuickSend,
+  onRetry
 }) {
   return (
     <>
@@ -20,10 +22,12 @@ export default function ChatTab({
         error={error}
         hasNode={hasNode}
         onQuickSend={onQuickSend}
+        onRetry={onRetry}
       />
       <ChatInputArea
         input={input}
         loading={loading}
+        contextMeta={contextMeta}
         onInputChange={onInputChange}
         onSend={onSend}
       />

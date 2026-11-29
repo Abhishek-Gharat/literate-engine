@@ -20,7 +20,7 @@ function snapshotNodes(run) {
 export function buildEvolutionSteps(runs = []) {
   const safeRuns = (Array.isArray(runs) ? runs : [])
     .filter((run) => run && run.snapshot)
-    .sort(byCreatedAsc)
+    .toSorted(byCreatedAsc)
 
   return safeRuns.map((run, index) => {
     const current = snapshotNodes(run)

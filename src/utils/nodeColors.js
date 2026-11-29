@@ -9,7 +9,7 @@ import { COLORS } from '../styles/constants.js'
 export function getNodeColor(nodeType) {
   const colors = {
     root: COLORS.node.root,
-    entry: '#f59e0b', // Amber/gold for entry points
+    entry: COLORS.node.entry,
     component: COLORS.node.component,
     hook: COLORS.node.hook,
     page: COLORS.node.page,

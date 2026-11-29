@@ -1,0 +1,336 @@
+/* Hero styles. Scoped under .gh — one warm ground, one figure language. */
+.gh {
+  & .ss-stage {
+    --gh-gutter: 32px;
+    --ss-accent: #0e7490;
+    --ss-font: "Inter", system-ui, sans-serif;
+    --ss-text-strong: #1b2028;
+    --ss-text: #404956;
+    --ss-text-faint: #717b88;
+    overflow: hidden;
+    background: #f4f2ed;
+  }
+
+  /* Corner bleed: one gutter top and left, well past the right and bottom */
+  .gh-window {
+    position: absolute;
+    top: var(--gh-gutter);
+    left: var(--gh-gutter);
+    width: 1000px;
+    height: 560px;
+    box-shadow: var(--ss-shadow-hero);
+    will-change: transform;
+  }
+
+  .gh-body {
+    display: flex;
+    height: 100%;
+    background: #ffffff;
+  }
+
+  .gh-sidebar {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 4px;
+    width: 168px;
+    padding: 14px 12px;
+    border-right: 1px solid #ebe9e3;
+    background: #fbfaf7;
+  }
+
+  .gh-wordmark {
+    margin-bottom: 12px;
+    padding-left: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ss-text-strong);
+  }
+
+  .gh-files {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .gh-file-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 26px;
+    padding: 0 8px;
+    border-radius: 6px;
+  }
+
+  .gh-file-row[data-selected] {
+    background: #eeece6;
+  }
+
+  .gh-file-dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 3px;
+  }
+
+  .gh-file-dot--entry { background: #0e7490; }
+  .gh-file-dot--component { background: #059669; }
+  .gh-file-dot--hook { background: #e11d48; }
+  .gh-file-dot--page { background: #0284c7; }
+  .gh-file-dot--context { background: #9333ea; }
+
+  .gh-file-name {
+    font-size: 11px;
+    color: var(--ss-text);
+  }
+
+  .gh-sidebar-filler {
+    margin: 10px 8px 0;
+    opacity: 0.55;
+  }
+
+  .gh-main {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 16px;
+  }
+
+  .gh-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .gh-header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .gh-badge[data-show="true"] {
+    animation: gh-appear 0.18s ease both;
+  }
+
+  .gh-file-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ss-text-strong);
+  }
+
+  .gh-upload-status {
+    font-size: 11px;
+    color: var(--ss-text-faint);
+    opacity: 0;
+    transition: opacity 0.15s ease, width 0.25s ease;
+  }
+
+  .gh-upload-status[data-show="true"] {
+    opacity: 1;
+    animation: gh-appear 0.18s ease both;
+  }
+
+  /* The graph is the subject: a quiet dotted surface, real names, semantic colors */
+  .gh-graph {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #ebe9e3;
+    border-radius: 8px;
+    background-color: #fbfaf8;
+    background-image: radial-gradient(#dedbd2 1px, transparent 1px);
+    background-size: 20px 20px;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+
+  .gh-graph[data-show="true"] {
+    opacity: 1;
+  }
+
+  .gh-graph svg {
+    display: block;
+  }
+
+  .gh-edge {
+    stroke: #c9c5bb;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+
+  .gh-node {
+    opacity: 0;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+    transform: translateX(-6px);
+  }
+
+  .gh-node[data-show="true"] {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .gh-node circle {
+    stroke: #ffffff;
+    stroke-width: 2;
+  }
+
+  .gh-node[data-kind="entry"] circle { fill: #0e7490; }
+  .gh-node[data-kind="component"] circle { fill: #059669; }
+  .gh-node[data-kind="hook"] circle { fill: #e11d48; }
+  .gh-node[data-kind="page"] circle { fill: #0284c7; }
+  .gh-node[data-kind="context"] circle { fill: #9333ea; }
+
+  .gh-node-label {
+    font-family: var(--ss-font);
+    font-size: 11px;
+    font-weight: 600;
+    fill: var(--ss-text-strong);
+  }
+
+  .gh-node-kind {
+    font-family: var(--ss-font);
+    font-size: 9px;
+    fill: var(--ss-text-faint);
+    letter-spacing: 0.04em;
+  }
+
+  .gh-footer {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    height: 24px;
+    padding: 0 2px;
+  }
+
+  .gh-footer-item {
+    font-size: 10px;
+    color: var(--ss-text-faint);
+  }
+
+  .gh-footer-item--ok {
+    color: #059669;
+  }
+
+  .gh-footer-bar {
+    margin-left: auto;
+    opacity: 0.5;
+  }
+
+  .gh-panel {
+    flex: none;
+    width: 196px;
+    padding: 16px;
+    border-left: 1px solid #ebe9e3;
+    background: #fbfaf7;
+  }
+
+  .gh-panel-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ss-text-strong);
+  }
+
+  .gh-health {
+    display: flex;
+    align-items: baseline;
+    gap: 2px;
+    margin-top: 14px;
+  }
+
+  .gh-health-value {
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ss-text-strong);
+  }
+
+  .gh-health-unit {
+    font-size: 11px;
+    color: var(--ss-text-faint);
+  }
+
+  .gh-health-label {
+    margin-top: 2px;
+    font-size: 10px;
+    color: var(--ss-text-faint);
+  }
+
+  .gh-panel-divider {
+    height: 1px;
+    margin: 16px 0 8px;
+    background: #ebe9e3;
+  }
+
+  .gh-panel-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 26px;
+    font-size: 11px;
+    color: var(--ss-text);
+  }
+
+  /* Light terminal satellite, sitting in the gutter */
+  .gh-terminal {
+    position: absolute;
+    top: var(--gh-gutter);
+    right: 32px;
+    width: 300px;
+    height: 152px;
+    border: 1px solid #e5e3dd;
+    border-radius: 10px;
+    background: #ffffff;
+    box-shadow: var(--ss-shadow-satellite);
+    opacity: 0;
+    transform: translateY(6px);
+    will-change: transform;
+    transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .gh-terminal[data-show="true"] {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .gh-terminal__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 10px 14px 12px;
+  }
+
+  .gh-term-line {
+    font-family: var(--ss-mono);
+    font-size: 10px;
+    line-height: 1.7;
+    color: var(--ss-text);
+  }
+
+  .gh-term-line--dim {
+    color: var(--ss-text-faint);
+  }
+
+  .gh-term-line--ok {
+    color: #059669;
+  }
+
+  /* Narrow host */
+  & .ss-stage[data-layout="compact"] {
+    --gh-gutter: 8px;
+
+    .gh-window { width: 1000px; height: 560px; }
+    .gh-sidebar { display: none; }
+    .gh-panel { display: none; }
+    .gh-graph svg { width: 300px; height: 170px; }
+  }
+}
+
+@keyframes gh-appear {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+

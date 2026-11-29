@@ -1,9 +1,10 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { listProjects, createProject } from '../services/projectsApi'
 import { listRuns, getRun } from '../services/runsApi'
+import { prepareLocalFiles, prepareAnalysisFiles } from '../utils/filePaths.js'
+import { ingestGithubRepository, parseGithubUrl } from '../utils/githubIngest.js'
 
 const TOAST_TIMEOUT = 5000
-const SOURCE_EXTENSIONS = /\.(jsx?|tsx?)$/
 
 /**
  * useFileInput - Hook for managing FileInput component state and logic
@@ -31,6 +32,18 @@ export function useFileInput({
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [analysisSuccess, setAnalysisSuccess] = useState('')
+  const [githubSelection, setGithubSelectionState] = useState({ directory: '', maxFiles: 500 })
+  const [githubProgress, setGithubProgress] = useState(null)
+  const [githubReport, setGithubReport] = useState(null)
+  const abortRef = useRef(null)
+
+  const setGithubSelection = useCallback((next) => {
+    setGithubSelectionState((current) => ({ ...current, ...(next || {}) }))
+  }, [])
+
+  const cancelGithubFetch = useCallback(() => {
+    abortRef.current?.abort()
+  }, [])
 
   // Projects state
   const [projects, setProjects] = useState([])
@@ -71,8 +84,17 @@ export function useFileInput({
     setRunsError(null)
     try {
       const data = await listRuns(projectId)
-      setRuns(data)
-      if (onRunsChange) onRunsChange(data)
+      const hydrated = await Promise.all((data || []).map(async (run) => {
+        if (run?.snapshot) return run
+        try {
+          const full = await getRun(run.id)
+          return full?.snapshot ? { ...run, ...full } : run
+        } catch {
+          return run
+        }
+      }))
+      setRuns(hydrated)
+      if (onRunsChange) onRunsChange(hydrated)
     } catch (err) {
       setRunsError(err.message || 'Failed to load runs')
       setRuns([])
@@ -153,25 +175,17 @@ export function useFileInput({
       }
     }
 
-    const files = Array.from(fileList).filter(f => SOURCE_EXTENSIONS.test(f.name))
-    if (files.length === 0) {
-      setError('No .js / .jsx / .ts / .tsx files selected')
+    const { prepared, errors } = prepareLocalFiles(fileList)
+    if (prepared.length === 0) {
+      setError(errors[0]?.reason || 'No .js / .jsx / .ts / .tsx files selected')
       return
     }
 
-    const validFiles = files.filter(f => f.size > 0)
-    if (validFiles.length === 0) {
-      setError('All selected files are empty')
-      return
-    }
-
-    setError('')
+    setError(errors.length ? `Skipped ${errors.length} file(s): ${errors[0].reason}` : '')
     setLoading(true)
 
     try {
-      const fileData = await Promise.all(
-        validFiles.map(f => f.text().then(content => ({ name: f.name, content })))
-      )
+      const fileData = await prepareAnalysisFiles(prepared)
 
       await onFilesReady(fileData, activeProject.id)
       setAnalysisSuccess(`Analysis complete! ${fileData.length} files analyzed and saved.`)
@@ -184,19 +198,13 @@ export function useFileInput({
     }
   }, [selectedProject, projects, onSelectProject, onFilesReady, loadRuns])
 
-  const handleGithubFetch = useCallback(async (targetProject) => {
-    if (!githubUrl.trim()) {
+  const handleGithubFetch = useCallback(async (targetProject, options = {}) => {
+    const url = String(githubUrl || '').trim()
+    if (!url) {
       setError('Please enter a GitHub repository URL')
       return
     }
-
-    const match = githubUrl.match(/github\.com\/([^/]+)\/([^/]+?)(?:\.git)?(?:\/.*)?$/)
-    if (!match) {
-      setError('Invalid GitHub URL format')
-      return
-    }
-
-    const [, owner, repo] = match
+    const { repo } = parseGithubUrl(url)
 
     let activeProject = targetProject || selectedProject
     if (!activeProject) {
@@ -217,80 +225,34 @@ export function useFileInput({
 
     setError('')
     setLoading(true)
+    setGithubProgress({ phase: 'tree', done: 0, total: 0 })
+    setGithubReport(null)
+    const controller = new AbortController()
+    abortRef.current = controller
 
     try {
-      // First, get the default branch
-      const repoRes = await fetch(`https://api.github.com/repos/${owner}/${repo}`)
-      if (repoRes.status === 403 || repoRes.status === 429) {
-        const body = await repoRes.json().catch(() => ({}))
-        throw new Error(body.message || 'GitHub API rate limit reached. Try again later.')
-      }
-      if (repoRes.status === 404) throw new Error('Repository not found')
-      const repoData = await repoRes.json()
-      const branch = repoData.default_branch
-
-      const treeRes = await fetch(
-        `https://api.github.com/repos/${owner}/${repo}/git/trees/${branch}?recursive=1`
-      )
-      if (treeRes.status === 403 || treeRes.status === 429) {
-        const body = await treeRes.json().catch(() => ({}))
-        throw new Error(body.message || 'GitHub API rate limit reached. Try again later or use local files.')
-      }
-      if (treeRes.status === 422) throw new Error('Repository is empty')
-      if (!treeRes.ok) {
-        const body = await treeRes.json().catch(() => ({}))
-        throw new Error(body.message || 'Repository not found or is private')
-      }
-
-      const treeData = await treeRes.json()
-      const jsFiles = treeData.tree.filter(f =>
-        SOURCE_EXTENSIONS.test(f.path) &&
-        !f.path.includes('node_modules') &&
-        !f.path.includes('dist')
-      )
-
-      if (jsFiles.length === 0) throw new Error('No JS/JSX files found')
-
-      // Try raw.githubusercontent.com first (no rate limit), fallback to Contents API
-      const fileResults = await Promise.allSettled(
-        jsFiles.slice(0, 80).map(async (f) => {
-          const rawUrl = `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${f.path}`
-          const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${f.path}?ref=${branch}`
-
-          // Try raw first (no rate limit)
-          const rawRes = await fetch(rawUrl)
-          if (rawRes.ok) {
-            const content = await rawRes.text()
-            return { name: f.path.split('/').pop(), content, fullPath: f.path }
-          }
-
-          // Fallback to Contents API (has rate limit)
-          const apiRes = await fetch(apiUrl, {
-            headers: { Accept: 'application/vnd.github.v3+json' },
-          })
-          if (!apiRes.ok) throw new Error(`HTTP ${apiRes.status}`)
-          const json = await apiRes.json()
-          const content = atob(json.content.replace(/\s/g, ''))
-          return { name: f.path.split('/').pop(), content, fullPath: f.path }
-        })
-      )
-      const fileData = fileResults
-        .filter(r => r.status === 'fulfilled')
-        .map(r => r.value)
-      const failedCount = fileResults.filter(r => r.status === 'rejected').length
-      if (fileData.length === 0) throw new Error('Failed to fetch any files from the repository')
-      if (failedCount > 0) console.warn(`Skipped ${failedCount} files that could not be fetched`)
-
+      const { fileData, report } = await ingestGithubRepository({
+        url,
+        directory: options.directory ?? githubSelection.directory,
+        maxFiles: options.maxFiles ?? githubSelection.maxFiles,
+        signal: controller.signal,
+        onProgress: setGithubProgress,
+      })
+      setGithubReport(report)
       await onFilesReady(fileData, activeProject.id)
-      setAnalysisSuccess(`Analysis complete! ${fileData.length} files from GitHub analyzed.`)
+      setAnalysisSuccess(report.partial
+        ? `Partial analysis: ${fileData.length} of ${report.discovered} source files analyzed.`
+        : `Analysis complete! ${fileData.length} files from GitHub analyzed.`)
       setTimeout(() => setAnalysisSuccess(''), TOAST_TIMEOUT)
       await loadRuns(activeProject.id)
+      return fileData.length
     } catch (err) {
       setError(err.message || 'Failed to analyze GitHub repository')
     } finally {
+      abortRef.current = null
       setLoading(false)
     }
-  }, [githubUrl, selectedProject, projects, onSelectProject, onFilesReady, loadRuns])
+  }, [githubUrl, githubSelection, selectedProject, projects, onSelectProject, onFilesReady, loadRuns])
 
   const handleLoadRun = useCallback(async (runOrId) => {
     try {
@@ -336,7 +298,13 @@ export function useFileInput({
     analysisSuccess,
     setAnalysisSuccess,
     isAnalyzing,
-    
+    loading,
+    githubProgress,
+    githubReport,
+    githubSelection,
+    setGithubSelection,
+    cancelGithubFetch,
+
     // Projects state
     projects,
     projectsLoading,

@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import { createProject, getProject, listProjects } from '../db/queries.js'
-import { BadRequestError } from '../errors/ApiError.js'
+import { BadRequestError, NotFoundError } from '../errors/ApiError.js'
+import { ownerFrom } from '../middleware/authorization.js'
 
 const router = Router()
 
@@ -22,7 +23,7 @@ router.post('/', (req, res, next) => {
     }
 
     try {
-      const project = createProject(name.trim(), description || null)
+      const project = createProject(name.trim(), description || null, ownerFrom(req))
       res.status(201).json(project)
     } catch (dbError) {
       if (dbError.code === 'DUPLICATE_PROJECT_NAME') {
@@ -38,7 +39,7 @@ router.post('/', (req, res, next) => {
 // GET /api/projects – List all projects
 router.get('/', (req, res, next) => {
   try {
-    const projects = listProjects()
+    const projects = listProjects(ownerFrom(req))
     res.status(200).json({ projects })
   } catch (error) {
     next(error)
@@ -50,9 +51,10 @@ router.get('/:id', (req, res, next) => {
   try {
     const { id } = req.params
 
-    const project = getProject(id)
+    const owner = ownerFrom(req)
+    const project = getProject(id, owner)
     if (!project) {
-      throw new BadRequestError(`Project not found: ${id}`)
+      throw owner ? new NotFoundError('PROJECT_NOT_FOUND', 'Project not found.') : new BadRequestError(`Project not found: ${id}`)
     }
 
     res.status(200).json(project)

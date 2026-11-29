@@ -1,11 +1,11 @@
 import React from 'react'
-import { 
-  DEMO_COLORS, 
-  DEMO_SPACING, 
-  DEMO_TYPOGRAPHY, 
+import {
+  DEMO_COLORS,
+  DEMO_SPACING,
+  DEMO_TYPOGRAPHY,
   DEMO_RADIUS,
   DEMO_SHADOWS,
-  DEMO_TRANSITIONS 
+  DEMO_TRANSITIONS
 } from '../styles.js'
 
 /**
@@ -229,8 +229,8 @@ export function DemoEntryHero({ onTryDemo, onUpload, onBack }) {
             <span>←</span>
             Back
           </button>
-          <a 
-            href="#" 
+          <a
+            href="#"
             style={{
               fontSize: DEMO_TYPOGRAPHY.sizes.sm,
               color: DEMO_COLORS.text.secondary,
@@ -245,21 +245,21 @@ export function DemoEntryHero({ onTryDemo, onUpload, onBack }) {
 
       <main style={mainStyle}>
         <div style={badgeStyle}>
-          <span>🚀</span>
-          <span>Try the demo — no setup required</span>
+          <span>✦</span>
+          <span>AST Static Analysis • Zero Config</span>
         </div>
 
         <h1 style={titleStyle}>
-          Understand your React architecture visually
+          Map your React architecture before it tangles.
         </h1>
 
         <p style={descriptionStyle}>
-          ReactViz analyzes your React codebase to reveal component relationships, 
-          detect circular dependencies, and explain your architecture with AI-powered insights.
+          ReactViz parses JSX, TSX, and hooks into an interactive dependency graph.
+          Spot circular imports, calculate blast radius before refactoring, and catch re-render cascades across your codebase.
         </p>
 
         <div style={actionsStyle}>
-          <button 
+          <button
             style={primaryButtonStyle}
             onClick={onTryDemo}
             onMouseEnter={(e) => {
@@ -272,10 +272,10 @@ export function DemoEntryHero({ onTryDemo, onUpload, onBack }) {
             }}
           >
             <span>▶</span>
-            Try Demo Project
+            Launch ShopApp Demo Workspace →
           </button>
 
-          <button 
+          <button
             style={secondaryButtonStyle}
             onClick={onUpload}
             onMouseEnter={(e) => {
@@ -287,25 +287,171 @@ export function DemoEntryHero({ onTryDemo, onUpload, onBack }) {
               e.currentTarget.style.color = DEMO_COLORS.text.secondary
             }}
           >
-            Upload Your Project
+            Upload Your Codebase
           </button>
         </div>
 
         <p style={noteStyle}>
-          No setup needed for demo • Works with React/Next.js projects
+          No setup needed for demo • Zero config • Works with React 18/19 & Next.js
         </p>
 
-        {/* Preview strip */}
-        <div style={previewStyle}>
-          <div style={previewHeaderStyle}>
-            <span style={previewDotStyle} />
-            <span style={previewDotStyle} />
-            <span style={previewDotStyle} />
+        {/* Faux-UI Miniature Architecture Showcase (Stageshow Style) */}
+        <div style={{
+          marginTop: DEMO_SPACING['2xl'],
+          background: '#0a0d14',
+          border: '1px solid rgba(255, 255, 255, 0.1)',
+          borderRadius: '16px',
+          width: '100%',
+          maxWidth: '680px',
+          overflow: 'hidden',
+          boxShadow: '0 24px 48px -12px rgba(0, 0, 0, 0.6), 0 0 24px rgba(99, 102, 241, 0.15)',
+          textAlign: 'left'
+        }}>
+          {/* Window Chrome */}
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            padding: '10px 16px',
+            background: 'rgba(255, 255, 255, 0.02)',
+            borderBottom: '1px solid rgba(255, 255, 255, 0.07)'
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#ef4444' }} />
+              <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#eab308' }} />
+              <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#22c55e' }} />
+              <span style={{
+                marginLeft: '8px',
+                fontSize: '11px',
+                color: '#64748b',
+                fontFamily: "'JetBrains Mono', monospace"
+              }}>reactviz — shopapp / CartContext.jsx</span>
+            </div>
+            <div style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              fontSize: '10px',
+              color: '#34d399',
+              background: 'rgba(52, 211, 153, 0.1)',
+              border: '1px solid rgba(52, 211, 153, 0.25)',
+              padding: '2px 8px',
+              borderRadius: '999px',
+              fontFamily: "'JetBrains Mono', monospace"
+            }}>
+              <span style={{ width: '5px', height: '5px', borderRadius: '50%', background: '#34d399' }} />
+              AST Ready
+            </div>
           </div>
-          <div style={previewContentStyle}>
-            <div style={previewCardStyle}>AI Summary</div>
-            <div style={previewCardStyle}>Dependency Graph</div>
-            <div style={previewCardStyle}>Architecture View</div>
+
+          {/* Canvas Preview Area */}
+          <div style={{
+            position: 'relative',
+            padding: '24px 20px',
+            background: 'radial-gradient(ellipse at 50% 30%, rgba(99, 102, 241, 0.08) 0%, transparent 70%)',
+            minHeight: '140px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '12px'
+          }}>
+            {/* SVG Connector Lines */}
+            <svg style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              width: '100%',
+              height: '100%',
+              pointerEvents: 'none',
+              zIndex: 1
+            }}>
+              <defs>
+                <linearGradient id="edgeGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="#6366f1" stopOpacity="0.7" />
+                  <stop offset="50%" stopColor="#ef4444" stopOpacity="0.9" />
+                  <stop offset="100%" stopColor="#3b82f6" stopOpacity="0.7" />
+                </linearGradient>
+              </defs>
+              <line x1="26%" y1="50%" x2="42%" y2="50%" stroke="url(#edgeGlow)" strokeWidth="2" strokeDasharray="4 3" />
+              <line x1="58%" y1="50%" x2="74%" y2="50%" stroke="#3b82f6" strokeWidth="2" strokeDasharray="4 3" />
+            </svg>
+
+            {/* Node 1: Root */}
+            <div style={{
+              zIndex: 2,
+              background: 'rgba(255, 255, 255, 0.04)',
+              border: '1px solid rgba(255, 255, 255, 0.12)',
+              borderRadius: '10px',
+              padding: '12px 14px',
+              width: '130px',
+              boxShadow: '0 4px 14px rgba(0, 0, 0, 0.3)'
+            }}>
+              <div style={{ fontSize: '10px', color: '#818cf8', fontWeight: '700', textTransform: 'uppercase' }}>Entrypoint</div>
+              <div style={{ fontSize: '12px', fontWeight: '800', color: '#f8fafc', margin: '2px 0 4px' }}>App.jsx</div>
+              <div style={{ fontSize: '10px', color: '#64748b' }}>Imports: 6</div>
+            </div>
+
+            {/* Node 2: Context with Cycle Warning */}
+            <div style={{
+              zIndex: 2,
+              background: 'rgba(239, 68, 68, 0.08)',
+              border: '1px solid rgba(239, 68, 68, 0.4)',
+              borderRadius: '10px',
+              padding: '12px 14px',
+              width: '150px',
+              boxShadow: '0 0 20px rgba(239, 68, 68, 0.15)'
+            }}>
+              <div style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+                fontSize: '9px',
+                color: '#f87171',
+                fontWeight: '700',
+                textTransform: 'uppercase'
+              }}>
+                <span>⚠</span> Cycle Warning
+              </div>
+              <div style={{ fontSize: '12px', fontWeight: '800', color: '#fecaca', margin: '2px 0 4px' }}>CartContext.jsx</div>
+              <div style={{ fontSize: '10px', color: '#fca5a5' }}>⇄ useCart.js</div>
+            </div>
+
+            {/* Node 3: Component with Blast Radius */}
+            <div style={{
+              zIndex: 2,
+              background: 'rgba(255, 255, 255, 0.04)',
+              border: '1px solid rgba(255, 255, 255, 0.12)',
+              borderRadius: '10px',
+              padding: '12px 14px',
+              width: '130px',
+              boxShadow: '0 4px 14px rgba(0, 0, 0, 0.3)'
+            }}>
+              <div style={{ fontSize: '10px', color: '#38bdf8', fontWeight: '700', textTransform: 'uppercase' }}>Component</div>
+              <div style={{ fontSize: '12px', fontWeight: '800', color: '#f8fafc', margin: '2px 0 4px' }}>ProductList.jsx</div>
+              <div style={{ fontSize: '10px', color: '#94a3b8' }}>Blast: 4 modules</div>
+            </div>
+          </div>
+
+          {/* Bottom HUD Bar */}
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            padding: '8px 16px',
+            background: 'rgba(255, 255, 255, 0.02)',
+            borderTop: '1px solid rgba(255, 255, 255, 0.05)',
+            fontSize: '11px',
+            color: '#64748b',
+            fontFamily: "'JetBrains Mono', monospace"
+          }}>
+            <div style={{ display: 'flex', gap: '14px' }}>
+              <span>Health: <strong style={{ color: '#34d399' }}>82/100 (B)</strong></span>
+              <span>Cycles: <strong style={{ color: '#f87171' }}>1</strong></span>
+              <span>Blast Radius: <strong style={{ color: '#fbbf24' }}>85%</strong></span>
+            </div>
+            <div style={{ color: '#818cf8' }}>
+              1-Click Refactor Ready
+            </div>
           </div>
         </div>
       </main>

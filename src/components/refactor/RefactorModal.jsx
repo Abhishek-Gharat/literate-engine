@@ -6,11 +6,14 @@ import { AnimateTabs, AnimateCopyButton } from '../ui/animate'
 export default function RefactorModal({
   issue,
   plan,
+  planMeta = null,
+  validationWarnings = [],
   loading,
   error,
   apiKey,
   onApiKeyChange,
   onRegenerate,
+  onRetry,
   onClose,
 }) {
   const [activeTab, setActiveTab] = useState('diffs') // 'diffs' | 'strategy' | 'patch'
@@ -44,13 +47,12 @@ export default function RefactorModal({
       style={{
         position: 'fixed',
         inset: 0,
-        backgroundColor: 'rgba(0, 0, 0, 0.75)',
-        backdropFilter: 'blur(8px)',
+        backgroundColor: 'rgba(19, 36, 46, 0.28)',
         zIndex: 100,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: '24px',
+        padding: '20px',
       }}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose()
@@ -61,14 +63,14 @@ export default function RefactorModal({
           width: '100%',
           maxWidth: '880px',
           maxHeight: '90vh',
-          backgroundColor: '#111111',
-          border: '1px solid rgba(255, 255, 255, 0.16)',
-          borderRadius: BORDER_RADIUS.xl,
-          boxShadow: '0 24px 64px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255,255,255,0.06)',
+          backgroundColor: 'var(--bg-surface)',
+          border: '1px solid var(--border-default)',
+          borderRadius: '10px',
+          boxShadow: '0 18px 44px rgba(27, 32, 40, 0.16)',
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
-          color: '#f5f5f5',
+          color: 'var(--text-primary)',
           fontFamily: TYPOGRAPHY.fontFamily.sans,
         }}
       >
@@ -76,11 +78,11 @@ export default function RefactorModal({
         <div
           style={{
             padding: '16px 20px',
-            borderBottom: '1px solid rgba(255, 255, 255, 0.10)',
+            borderBottom: '1px solid var(--border-default)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            background: 'linear-gradient(180deg, #181818, #111111)',
+            background: 'var(--bg-surface)',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -89,7 +91,7 @@ export default function RefactorModal({
                 width: '32px',
                 height: '32px',
                 borderRadius: '8px',
-                background: 'linear-gradient(135deg, #b07a8a, #8b6fb0)',
+                background: 'var(--primary-muted)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -110,18 +112,18 @@ export default function RefactorModal({
                     textTransform: 'uppercase',
                     padding: '2px 8px',
                     borderRadius: '10px',
-                    background: plan?.isOffline ? '#e2e2e21a' : '#0cce6b22',
-                    border: `1px solid ${plan?.isOffline ? '#ffffff22' : '#0cce6b44'}`,
-                    color: plan?.isOffline ? '#a0a0a0' : '#0cce6b',
+                    background: plan?.isOffline ? 'var(--bg-hover)' : 'var(--primary-muted)',
+                    border: '1px solid var(--border-light)',
+                    color: plan?.isOffline ? 'var(--text-secondary)' : 'var(--status-success)',
                   }}
                 >
-                  {plan?.isOffline ? '⚡ Instant AST Rule Engine' : '🤖 OpenRouter AI'}
+                  {plan?.isOffline ? '⚡ Instant AST Rule Engine' : (planMeta?.actualModel || planMeta?.model || 'OpenRouter AI')}
                 </span>
               </div>
               <div
                 style={{
                   fontSize: '12px',
-                  color: '#a0a0a0',
+                  color: 'var(--text-secondary)',
                   marginTop: '2px',
                   fontFamily: TYPOGRAPHY.fontFamily.mono,
                 }}
@@ -138,10 +140,10 @@ export default function RefactorModal({
                   onClick={handleDownloadPatch}
                   style={{
                     padding: '6px 12px',
-                    background: '#1e293b',
-                    border: '1px solid rgba(255,255,255,0.18)',
+                    background: 'var(--bg-surface)',
+                    border: '1px solid var(--border-light)',
                     borderRadius: '6px',
-                    color: '#ffffff',
+                    color: 'var(--text-primary)',
                     fontSize: '12px',
                     fontWeight: '600',
                     cursor: 'pointer',
@@ -167,9 +169,9 @@ export default function RefactorModal({
               style={{
                 padding: '6px',
                 background: 'transparent',
-                border: '1px solid rgba(255,255,255,0.12)',
+                border: '1px solid var(--border-default)',
                 borderRadius: '6px',
-                color: '#a0a0a0',
+                color: 'var(--text-secondary)',
                 cursor: 'pointer',
                 fontSize: '13px',
               }}
@@ -186,7 +188,7 @@ export default function RefactorModal({
                 background: 'transparent',
                 border: 'none',
                 borderRadius: '6px',
-                color: '#8a8a8a',
+                color: 'var(--text-muted)',
                 fontSize: '18px',
                 cursor: 'pointer',
                 display: 'flex',
@@ -204,8 +206,8 @@ export default function RefactorModal({
           <div
             style={{
               padding: '12px 20px',
-              background: '#0d0d0d',
-              borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+              background: 'var(--bg-surface)',
+              borderBottom: '1px solid var(--border-default)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
@@ -215,8 +217,7 @@ export default function RefactorModal({
             <div style={{ flex: 1, maxWidth: '480px' }}>
               <ApiKeyInput
                 apiKey={apiKey}
-                onChange={onApiKeyChange}
-                placeholder="Enter OpenRouter API key for live deep LLM models..."
+                onKeyChange={onApiKeyChange}
               />
             </div>
             <button
@@ -224,10 +225,10 @@ export default function RefactorModal({
               disabled={loading}
               style={{
                 padding: '6px 14px',
-                background: '#2a2a2a',
-                border: '1px solid rgba(255,255,255,0.18)',
+                background: 'var(--bg-hover)',
+                border: '1px solid var(--border-light)',
                 borderRadius: '6px',
-                color: '#ffffff',
+                color: 'var(--text-primary)',
                 fontSize: '12px',
                 fontWeight: '600',
                 cursor: loading ? 'not-allowed' : 'pointer',
@@ -242,8 +243,8 @@ export default function RefactorModal({
         <div
           style={{
             display: 'flex',
-            borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-            background: 'rgba(0, 0, 0, 0.25)',
+            borderBottom: '1px solid var(--border-default)',
+            background: 'var(--bg-surface)',
             padding: '8px 20px',
           }}
         >
@@ -276,14 +277,14 @@ export default function RefactorModal({
                 style={{
                   width: '32px',
                   height: '32px',
-                  border: '3px solid rgba(255,255,255,0.15)',
-                  borderTopColor: '#ffffff',
+                  border: '3px solid var(--border-default)',
+                  borderTopColor: 'var(--accent-default)',
                   borderRadius: '50%',
                   animation: 'spin 0.8s linear infinite',
                 }}
               />
               <style>{`@keyframes spin { 100% { transform: rotate(360deg); } }`}</style>
-              <div style={{ fontSize: '13px', color: '#a0a0a0' }}>
+              <div style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
                 Analyzing AST and synthesizing architectural decoupling patch...
               </div>
             </div>
@@ -293,10 +294,10 @@ export default function RefactorModal({
             <div
               style={{
                 padding: '16px',
-                background: '#ff5c5c15',
-                border: '1px solid #ff5c5c44',
+                background: 'var(--bg-hover)',
+                border: '1px solid var(--border-light)',
                 borderRadius: '8px',
-                color: '#ff5c5c',
+                color: 'var(--status-error)',
                 fontSize: '13px',
               }}
             >
@@ -306,6 +307,20 @@ export default function RefactorModal({
 
           {!loading && plan && (
             <>
+              {planMeta?.truncated && (
+                <div data-testid="refactor-truncation-warning" style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 11, color: 'var(--status-warning)', marginBottom: 10 }}>
+                  <span>{planMeta.warning || 'Response truncated.'}</span>
+                  <button type="button" onClick={onRetry} style={{ border: '1px solid var(--border-default)', borderRadius: 6, background: 'transparent', color: 'var(--accent-default)', fontSize: 10, padding: '3px 8px', cursor: 'pointer' }}>Retry</button>
+                </div>
+              )}
+              {validationWarnings.length > 0 && (
+                <div data-testid="refactor-grounding-warning" style={{ fontSize: '11px', color: 'var(--status-warning)', marginBottom: '10px', lineHeight: '1.55' }}>
+                  {validationWarnings.join('. ')}
+                </div>
+              )}
+              {plan?.offlineNotice && (
+                <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '10px' }}>{plan.offlineNotice}</div>
+              )}
               {/* TAB 1: CODE & REFACTORED FILES */}
               {activeTab === 'diffs' && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
@@ -314,8 +329,8 @@ export default function RefactorModal({
                       <div
                         key={idx}
                         style={{
-                          background: '#0a0a0a',
-                          border: '1px solid rgba(255, 255, 255, 0.12)',
+                          background: 'var(--bg-surface)',
+                          border: '1px solid var(--border-default)',
                           borderRadius: '8px',
                           overflow: 'hidden',
                         }}
@@ -323,8 +338,8 @@ export default function RefactorModal({
                         <div
                           style={{
                             padding: '8px 14px',
-                            background: '#161616',
-                            borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+                            background: 'var(--bg-card)',
+                            borderBottom: '1px solid var(--border-default)',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'space-between',
@@ -337,9 +352,9 @@ export default function RefactorModal({
                                 fontWeight: '700',
                                 padding: '2px 6px',
                                 borderRadius: '4px',
-                                background: file.status === 'created' ? '#0cce6b22' : '#4a7c9b22',
-                                color: file.status === 'created' ? '#0cce6b' : '#7dd3fc',
-                                border: `1px solid ${file.status === 'created' ? '#0cce6b44' : '#4a7c9b44'}`,
+                                background: 'var(--primary-muted)',
+                                color: file.status === 'created' ? 'var(--status-success)' : 'var(--status-info)',
+                                border: '1px solid var(--border-light)',
                                 textTransform: 'uppercase',
                               }}
                             >
@@ -350,7 +365,7 @@ export default function RefactorModal({
                                 fontFamily: TYPOGRAPHY.fontFamily.mono,
                                 fontSize: '12px',
                                 fontWeight: '600',
-                                color: '#e2e2e2',
+                                color: 'var(--text-primary)',
                               }}
                             >
                               {file.path}
@@ -371,7 +386,7 @@ export default function RefactorModal({
                             fontFamily: "'JetBrains Mono', monospace",
                             fontSize: '12px',
                             lineHeight: '1.5',
-                            color: '#e2e2e2',
+                            color: 'var(--text-primary)',
                             overflowX: 'auto',
                             maxHeight: '320px',
                           }}
@@ -381,7 +396,7 @@ export default function RefactorModal({
                       </div>
                     ))
                   ) : (
-                    <div style={{ color: '#8a8a8a', fontSize: '13px', textAlign: 'center', padding: '40px' }}>
+                    <div style={{ color: 'var(--text-secondary)', fontSize: '13px', textAlign: 'center', padding: '40px' }}>
                       No new files generated. Review the strategy and patch tabs for recommendations.
                     </div>
                   )}
@@ -393,8 +408,8 @@ export default function RefactorModal({
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                   <div
                     style={{
-                      background: '#161616',
-                      border: '1px solid rgba(255, 255, 255, 0.12)',
+                      background: 'var(--bg-card)',
+                      border: '1px solid var(--border-default)',
                       borderRadius: '8px',
                       padding: '16px',
                     }}
@@ -404,7 +419,7 @@ export default function RefactorModal({
                         fontSize: '12px',
                         textTransform: 'uppercase',
                         letterSpacing: '0.8px',
-                        color: '#b07a8a',
+                        color: 'var(--accent-default)',
                         marginTop: 0,
                         marginBottom: '8px',
                         fontWeight: '700',
@@ -415,7 +430,7 @@ export default function RefactorModal({
                     <div
                       style={{
                         fontSize: '13px',
-                        color: '#d4d4d4',
+                        color: 'var(--text-primary)',
                         lineHeight: '1.6',
                       }}
                     >
@@ -425,8 +440,8 @@ export default function RefactorModal({
 
                   <div
                     style={{
-                      background: '#161616',
-                      border: '1px solid rgba(255, 255, 255, 0.12)',
+                      background: 'var(--bg-card)',
+                      border: '1px solid var(--border-default)',
                       borderRadius: '8px',
                       padding: '16px',
                     }}
@@ -436,7 +451,7 @@ export default function RefactorModal({
                         fontSize: '12px',
                         textTransform: 'uppercase',
                         letterSpacing: '0.8px',
-                        color: '#7dd3fc',
+                        color: 'var(--status-info)',
                         marginTop: 0,
                         marginBottom: '12px',
                         fontWeight: '700',
@@ -447,7 +462,7 @@ export default function RefactorModal({
                     <div
                       style={{
                         fontSize: '13px',
-                        color: '#d4d4d4',
+                        color: 'var(--text-primary)',
                         lineHeight: '1.7',
                         whiteSpace: 'pre-line',
                       }}
@@ -464,7 +479,7 @@ export default function RefactorModal({
                   <div
                     style={{
                       fontSize: '12px',
-                      color: '#a0a0a0',
+                      color: 'var(--text-secondary)',
                       marginBottom: '10px',
                       display: 'flex',
                       alignItems: 'center',
@@ -476,10 +491,10 @@ export default function RefactorModal({
                       style={{
                         fontFamily: "'JetBrains Mono', monospace",
                         fontSize: '11px',
-                        background: '#1a1a1a',
+                        background: 'var(--bg-hover)',
                         padding: '3px 8px',
                         borderRadius: '4px',
-                        color: '#0cce6b',
+                        color: 'var(--status-success)',
                       }}
                     >
                       git apply reactviz-fix.patch
@@ -489,13 +504,13 @@ export default function RefactorModal({
                     style={{
                       margin: 0,
                       padding: '16px',
-                      background: '#080808',
-                      border: '1px solid rgba(255, 255, 255, 0.12)',
+                      background: 'var(--bg-input)',
+                      border: '1px solid var(--border-default)',
                       borderRadius: '8px',
                       fontFamily: "'JetBrains Mono', monospace",
                       fontSize: '12px',
                       lineHeight: '1.5',
-                      color: '#ededed',
+                      color: 'var(--text-primary)',
                       overflowX: 'auto',
                       maxHeight: '440px',
                     }}
@@ -509,8 +524,8 @@ export default function RefactorModal({
                             <div
                               key={lIdx}
                               style={{
-                                color: isAdd ? '#86efac' : isDel ? '#f87171' : isHdr ? '#93c5fd' : '#a0a0a0',
-                                backgroundColor: isAdd ? '#0cce6b11' : isDel ? '#ff5c5c11' : 'transparent',
+                                color: isAdd ? 'var(--status-success)' : isDel ? 'var(--status-error)' : isHdr ? 'var(--status-info)' : 'var(--text-secondary)',
+                                backgroundColor: isAdd ? 'var(--primary-muted)' : isDel ? 'var(--bg-hover)' : 'transparent',
                               }}
                             >
                               {line}
@@ -529,13 +544,13 @@ export default function RefactorModal({
         <div
           style={{
             padding: '12px 20px',
-            borderTop: '1px solid rgba(255, 255, 255, 0.10)',
-            background: '#141414',
+            borderTop: '1px solid var(--border-default)',
+            background: 'var(--bg-surface)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
             fontSize: '12px',
-            color: '#8a8a8a',
+            color: 'var(--text-secondary)',
           }}
         >
           <span>
@@ -547,10 +562,10 @@ export default function RefactorModal({
             onClick={onClose}
             style={{
               padding: '6px 14px',
-              background: '#222222',
-              border: '1px solid rgba(255,255,255,0.14)',
+              background: 'var(--bg-hover)',
+              border: '1px solid var(--border-light)',
               borderRadius: '6px',
-              color: '#f5f5f5',
+              color: 'var(--text-primary)',
               cursor: 'pointer',
               fontSize: '12px',
               fontWeight: '500',

@@ -15,12 +15,12 @@ function LegendItem({ label, color }) {
         height: '8px',
         borderRadius: '50%',
         background: color,
-        boxShadow: `0 0 8px ${color}88`,
+        boxShadow: 'none',
         flexShrink: 0
       }} />
       <span style={{
         fontSize: '12px',
-        color: '#cbd5e1',
+        color: 'var(--text-primary)',
         fontWeight: '500',
         letterSpacing: '0.2px'
       }}>{label}</span>

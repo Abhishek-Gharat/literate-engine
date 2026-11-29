@@ -84,11 +84,11 @@ export default function RunDetailPanel({ run, loading = false, error = null }) {
           style={{
             marginBottom: '20px',
             padding: '24px',
-            background: '#1e293b50',
+            background: 'var(--bg-surface)',
             borderRadius: '8px',
-            border: '1px dashed #475569',
+            border: '1px dashed var(--border-light)',
             textAlign: 'center',
-            color: '#94a3b8',
+            color: 'var(--text-secondary)',
             fontSize: '13px'
           }}
         >

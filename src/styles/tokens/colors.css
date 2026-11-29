@@ -1,0 +1,161 @@
+:root {
+  /* ── Surface & Background Hierarchy ── */
+  --color-bg-app: #E4E8ED;
+  --color-surface-primary: #FFFFFF;
+  --color-surface-secondary: #F0F3F6;
+  --color-surface-canvas: #E8EDF2;
+  --color-surface-input: #F8FAFC;
+  --color-surface-hover: #E5EAF0;
+  --color-surface-elevated: #FFFFFF;
+
+  /* ── Dark Chrome / Dock Surfaces ── */
+  --color-surface-dark: #18242F;
+  --color-surface-dark-hover: #223240;
+  --color-surface-dark-border: #2F4254;
+  --color-surface-dark-active: #2A3D4F;
+
+  /* ── Text Hierarchy (WCAG 2.2 AA verified on light & secondary surfaces) ── */
+  --color-text-primary: #101820;
+  --color-text-secondary: #394653;
+  --color-text-muted: #4E5D6C;
+  --color-text-inverse: #F1F5F9;
+
+  /* ── Borders & Dividers ── */
+  --color-border-default: #AAB5C0;
+  --color-border-strong: #7D8C9B;
+  --color-border-subtle: #CBD4DD;
+  --color-border-muted: #D8E0E7;
+
+  /* ── Primary Brand & Interactive Accent ── */
+  --color-action-primary: #075C68;
+  --color-action-primary-hover: #064B55;
+  --color-action-primary-light: #0E7490;
+  --color-action-primary-muted: #E1F0F2;
+  --color-action-primary-border: #8FBFC6;
+  --color-action-primary-text: #FFFFFF;
+  --color-focus-ring: var(--color-action-primary);
+
+  /* ── Semantic Status ── */
+  --color-status-success: #0F766E;
+  --color-status-success-bg: #E6F4F1;
+  --color-status-success-border: #99D5CB;
+  --color-status-warning: #A16207;
+  --color-status-warning-bg: #FEF7E6;
+  --color-status-warning-border: #E9C46A;
+  --color-status-error: #B42318;
+  --color-status-error-bg: #FDECEC;
+  --color-status-error-border: #F2B8B5;
+  --color-status-info: var(--color-action-primary);
+  --color-status-info-bg: #E1F0F2;
+  --color-status-info-border: #8FBFC6;
+
+  /* ── Graph Nodes & Categories ── */
+  --color-graph-node-bg: #FFFFFF;
+  --color-graph-node-border: #8795A4;
+  --color-graph-node-selected: var(--color-action-primary);
+  --color-graph-node-root: #18242F;
+  --color-graph-node-component: #0F766E;
+  --color-graph-node-hook: #A16207;
+  --color-graph-node-page: var(--color-action-primary);
+  --color-graph-node-external: #526273;
+  --color-graph-node-index: #335C7A;
+  --color-graph-node-context: #335C7A;
+  --color-graph-dot: #9AA7B5;
+
+  /* ── Graph Edges ── */
+  --color-graph-edge: #5D6E7E;
+  --color-graph-edge-hot: var(--color-action-primary);
+  --color-graph-edge-cyclic: #B42318;
+  --color-graph-edge-cyclic-bg: #FDECEC;
+  --color-graph-edge-proposed: #0F766E;
+
+  /* ── Graph Folder Tints (translucent so intra-folder edges & arrowheads stay visible) ── */
+  --color-folder-sage-bg: rgba(237, 242, 240, 0.52);
+  --color-folder-sage-border: #8FA39B;
+  --color-folder-sage-text: #273A33;
+  --color-folder-sand-bg: rgba(243, 239, 232, 0.55);
+  --color-folder-sand-border: #A89C89;
+  --color-folder-sand-text: #3E3426;
+  --color-folder-sky-bg: rgba(233, 240, 245, 0.55);
+  --color-folder-sky-border: #8CA2B3;
+  --color-folder-sky-text: #233847;
+  --color-folder-rose-bg: rgba(245, 236, 238, 0.55);
+  --color-folder-rose-border: #B39197;
+  --color-folder-rose-text: #4A272D;
+  --color-folder-slate-bg: rgba(236, 240, 244, 0.52);
+  --color-folder-slate-border: #8E9AA7;
+  --color-folder-slate-text: #25303B;
+  --color-folder-amber-bg: rgba(244, 239, 229, 0.55);
+  --color-folder-amber-border: #AD9E80;
+  --color-folder-amber-text: #423621;
+
+  /* ── Legacy Compatibility Aliases (preserved for existing CSS selectors) ── */
+  --color-primary: var(--color-action-primary);
+  --color-primary-light: var(--color-action-primary-light);
+  --color-primary-dark: var(--color-action-primary-hover);
+  --color-primary-muted: var(--color-action-primary-muted);
+  --color-primary-border: var(--color-action-primary-border);
+
+  --studio-ink: var(--color-surface-dark);
+  --studio-brand: var(--color-surface-dark);
+  --studio-dock: var(--color-surface-dark);
+  --studio-dock-hover: var(--color-surface-dark-hover);
+  --studio-dock-border: var(--color-surface-dark-border);
+  --studio-dock-select: var(--color-surface-dark-active);
+
+  --bg-main: var(--color-bg-app);
+  --bg-canvas: var(--color-surface-canvas);
+  --bg-panel: var(--color-surface-primary);
+  --bg-card: var(--color-surface-primary);
+  --bg-input: var(--color-surface-input);
+  --bg-hover: var(--color-surface-hover);
+  --bg-surface: var(--color-surface-primary);
+  --bg-elevated: var(--color-surface-elevated);
+
+  --border-default: var(--color-border-subtle);
+  --border-light: var(--color-border-default);
+  --border-muted: var(--color-border-muted);
+  --border-medium: var(--color-border-strong);
+  --border-subtle: var(--color-border-subtle);
+
+  --text-primary: var(--color-text-primary);
+  --text-secondary: var(--color-text-secondary);
+  --text-muted: var(--color-text-muted);
+  --text-dark: var(--color-text-muted);
+
+  --accent-default: var(--color-action-primary);
+  --accent-dim: var(--color-action-primary-hover);
+  --accent-bright: var(--color-action-primary-light);
+
+  --node-root: var(--color-graph-node-root);
+  --node-component: var(--color-graph-node-component);
+  --node-hook: var(--color-graph-node-hook);
+  --node-page: var(--color-graph-node-page);
+  --node-external: var(--color-graph-node-external);
+  --node-index: var(--color-graph-node-index);
+  --node-context: var(--color-graph-node-context);
+
+  --status-success: var(--color-status-success);
+  --status-error: var(--color-status-error);
+  --status-warning: var(--color-status-warning);
+  --status-info: var(--color-status-info);
+
+  --edge-default: var(--color-graph-edge);
+  --edge-hot: var(--color-graph-edge-hot);
+  --edge-cyclic: var(--color-graph-edge-cyclic);
+  --edge-proposed: var(--color-graph-edge-proposed);
+  --edge-cyclic-bg: var(--color-graph-edge-cyclic-bg);
+
+  --glass-bg: var(--color-surface-primary);
+  --glass-bg-heavy: var(--color-surface-primary);
+  --glass-border: var(--color-border-subtle);
+  --glass-border-heavy: var(--color-border-default);
+  --primary-muted: var(--color-action-primary-muted);
+
+  --glow-accent: rgba(7, 92, 104, 0.10);
+  --glow-accent-strong: rgba(7, 92, 104, 0.18);
+  --glow-accent-pulse: rgba(7, 92, 104, 0.24);
+  --glow-cyan: rgba(14, 116, 144, 0.12);
+  --glow-rose: rgba(180, 35, 24, 0.12);
+  --glow-emerald: rgba(15, 118, 110, 0.12);
+}

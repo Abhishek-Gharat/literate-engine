@@ -1,4 +1,4 @@
-import rateLimit from 'express-rate-limit'
+import { ipKeyGenerator, rateLimit } from 'express-rate-limit'
 import { ApiError } from '../errors/ApiError.js'
 
 export const analysisRateLimit = rateLimit({
@@ -6,6 +6,7 @@ export const analysisRateLimit = rateLimit({
   limit: 60,
   standardHeaders: true,
   legacyHeaders: false,
+  keyGenerator: (req) => req.auth?.userId || ipKeyGenerator(req.ip || ''),
   handler: (req, res, next) => {
     next(new ApiError({
       code: 'RATE_LIMIT_EXCEEDED',

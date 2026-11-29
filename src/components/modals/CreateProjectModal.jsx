@@ -1,4 +1,5 @@
-import React from 'react'
+import React, { useRef } from 'react'
+import { useModalA11y } from '../../hooks/useModalA11y.js'
 
 /**
  * CreateProjectModal - Modal dialog for creating new projects
@@ -27,40 +28,51 @@ export default function CreateProjectModal({
   onClose,
   onSubmit
 }) {
+  const dialogRef = useRef(null)
+  useModalA11y(onClose, dialogRef)
   if (!isOpen) return null
 
   return (
     <div style={{
       position: 'fixed',
       inset: 0,
-      background: 'rgba(0,0,0,0.7)',
+      background: 'rgba(19, 36, 46, 0.26)',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
+      padding: '16px',
       zIndex: 100
     }}>
-      <div style={{
-        background: '#0d0d14',
-        border: '1px solid #1e1e2e',
-        borderRadius: '12px',
-        padding: '24px',
-        width: '100%',
-        maxWidth: '400px'
-      }}>
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Create new project"
+        style={{
+          background: 'var(--bg-surface)',
+          border: '1px solid var(--border-default)',
+          borderRadius: '10px',
+          boxShadow: '0 18px 40px rgba(27, 32, 40, 0.14)',
+          padding: '22px',
+          width: '100%',
+          maxWidth: '400px'
+        }}>
         <h3 style={{ margin: '0 0 16px 0', fontSize: '16px' }}>
           Create New Project
         </h3>
 
         <div style={{ marginBottom: '12px' }}>
-          <label style={{
+          <label htmlFor="project-name" style={{
             display: 'block',
             fontSize: '12px',
-            color: '#64748b',
+            color: 'var(--text-muted)',
             marginBottom: '4px'
           }}>
             Project Name *
           </label>
           <input
+            id="project-name"
             type="text"
             value={name}
             onChange={e => onNameChange(e.target.value)}
@@ -72,9 +84,9 @@ export default function CreateProjectModal({
               width: '100%',
               padding: '10px',
               borderRadius: '6px',
-              border: '1px solid #1e1e2e',
-              background: '#13131f',
-              color: '#f1f5f9',
+              border: '1px solid var(--border-default)',
+              background: 'var(--bg-input)',
+              color: 'var(--text-primary)',
               fontSize: '14px',
               boxSizing: 'border-box',
               outline: 'none',
@@ -83,7 +95,7 @@ export default function CreateProjectModal({
           />
           <div style={{
             fontSize: '11px',
-            color: name.length > 200 ? '#fbbf24' : '#64748b',
+            color: name.length > 200 ? 'var(--status-warning)' : 'var(--text-muted)',
             marginTop: '4px',
             textAlign: 'right'
           }}>
@@ -92,15 +104,16 @@ export default function CreateProjectModal({
         </div>
 
         <div style={{ marginBottom: '16px' }}>
-          <label style={{
+          <label htmlFor="project-description" style={{
             display: 'block',
             fontSize: '12px',
-            color: '#64748b',
+            color: 'var(--text-muted)',
             marginBottom: '4px'
           }}>
             Description (optional)
           </label>
           <textarea
+            id="project-description"
             value={description}
             onChange={e => onDescriptionChange(e.target.value)}
             disabled={isCreating}
@@ -111,9 +124,9 @@ export default function CreateProjectModal({
               width: '100%',
               padding: '10px',
               borderRadius: '6px',
-              border: '1px solid #1e1e2e',
-              background: '#13131f',
-              color: '#f1f5f9',
+              border: '1px solid var(--border-default)',
+              background: 'var(--bg-input)',
+              color: 'var(--text-primary)',
               fontSize: '14px',
               boxSizing: 'border-box',
               outline: 'none',
@@ -124,7 +137,7 @@ export default function CreateProjectModal({
           />
           <div style={{
             fontSize: '11px',
-            color: description.length > 450 ? '#fbbf24' : '#64748b',
+            color: description.length > 450 ? 'var(--status-warning)' : 'var(--text-muted)',
             marginTop: '4px',
             textAlign: 'right'
           }}>
@@ -133,12 +146,12 @@ export default function CreateProjectModal({
         </div>
 
         {error && (
-          <div style={{
-            color: '#ef4444',
+          <div role="alert" style={{
+            color: 'var(--status-error)',
             fontSize: '13px',
             marginBottom: '12px',
             padding: '8px',
-            background: '#ef444415',
+            background: 'var(--bg-hover)',
             borderRadius: '6px'
           }}>
             ⚠️ {error}
@@ -146,12 +159,12 @@ export default function CreateProjectModal({
         )}
 
         {success && (
-          <div style={{
-            color: '#22c55e',
+          <div role="status" style={{
+            color: 'var(--status-success)',
             fontSize: '13px',
             marginBottom: '12px',
             padding: '8px',
-            background: '#22c55e15',
+            background: 'var(--primary-muted)',
             borderRadius: '6px'
           }}>
             ✓ {success}
@@ -166,9 +179,9 @@ export default function CreateProjectModal({
               flex: 1,
               padding: '10px',
               background: 'transparent',
-              border: '1px solid #1e1e2e',
+              border: '1px solid var(--border-default)',
               borderRadius: '6px',
-              color: isCreating ? '#334155' : '#94a3b8',
+              color: 'var(--text-muted)',
               cursor: isCreating ? 'not-allowed' : 'pointer',
               fontSize: '14px'
             }}
@@ -182,10 +195,10 @@ export default function CreateProjectModal({
             style={{
               flex: 1,
               padding: '10px',
-              background: (isCreating || !name.trim()) ? '#334155' : '#7c3aed',
+              background: (isCreating || !name.trim()) ? 'var(--bg-hover)' : 'var(--accent-default)',
               border: 'none',
               borderRadius: '6px',
-              color: (isCreating || !name.trim()) ? '#64748b' : '#fff',
+              color: (isCreating || !name.trim()) ? 'var(--text-muted)' : 'var(--bg-surface)',
               cursor: (isCreating || !name.trim()) ? 'not-allowed' : 'pointer',
               fontSize: '14px',
               fontWeight: '600'

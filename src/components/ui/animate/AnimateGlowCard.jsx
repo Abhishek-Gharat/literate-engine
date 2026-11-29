@@ -5,9 +5,9 @@ import React, { useRef, useState } from 'react'
  */
 export function AnimateGlowCard({
   children,
-  glowColor = 'rgba(99, 102, 241, 0.25)',
+  glowColor = 'var(--glow-accent)',
   glowRadius = 400,
-  borderColor = 'rgba(255, 255, 255, 0.08)',
+  borderColor = 'var(--border-default)',
   style = {},
   className = '',
   ...props
@@ -40,7 +40,7 @@ export function AnimateGlowCard({
         position: 'relative',
         borderRadius: '14px',
         border: `1px solid ${borderColor}`,
-        background: 'rgba(255, 255, 255, 0.025)',
+        background: 'var(--bg-surface)',
         overflow: 'hidden',
         transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
         ...style,

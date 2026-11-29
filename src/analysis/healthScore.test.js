@@ -74,6 +74,13 @@ test('computeHealthScore flags god components at the fan-in threshold', () => {
   assert.equal(godItem.status, 'warn')
 })
 
+test('god-component heuristic applies to components, not app shells or utilities', () => {
+  const shell = makeNode('src/App.jsx', Array.from({ length: 20 }, (_, i) => `./c${i}.js`), [], { type: 'root' })
+  const style = makeNode('src/demo/styles.js', [], Array.from({ length: 13 }, (_, i) => `c${i}.js`), { type: 'component' })
+  const result = computeHealthScore({ nodes: [shell, style], cyclicEdges: [] })
+  assert.equal(result.metrics.godComponents, 0)
+})
+
 test('computeHealthScore never drops below zero on a pathological graph', () => {
   const size = 10
   const nodes = Array.from({ length: size }, (_, i) =>

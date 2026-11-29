@@ -1,13 +1,16 @@
-import React, { useState, useEffect, useCallback } from 'react'
+import React, { useState, useEffect, useCallback, useRef } from 'react'
 import ProjectsSidebar from '../projects/ProjectsSidebar'
 import UploadCenter from '../uploads/UploadCenter'
 import RunsSidebar from '../runs/RunsSidebar'
 import RunComparisonPanel from '../runs/RunComparisonPanel'
+import RunDetailPanel from '../RunDetailPanel'
 import CreateProjectModal from '../modals/CreateProjectModal'
 import ComponentsModal from '../modals/ComponentsModal'
 import SettingsModal from '../modals/SettingsModal'
 import { AnimateTabs } from '../ui/animate'
 import { useFileInput } from '../../hooks/useFileInput'
+import { getPreviousRun } from '../../utils/runComparison'
+import '../runs/runsHistory.css'
 
 /**
  * FileInput - Main dashboard component
@@ -28,10 +31,14 @@ export default function FileInput({
   onTabChange,
   apiKey = '',
   onApiKeyChange,
+  selectedModel,
+  onModelChange,
+  models,
   hideHeader = false,
   hideProjectsSidebar = false,
   demoMode = false,
-  demoRuns = []
+  demoRuns = [],
+  runs: runsProp = []
 }) {
   const [showSettings, setShowSettings] = useState(false)
   const [systemPanel, setSystemPanel] = useState(null) // 'components' | null
@@ -65,7 +72,12 @@ export default function FileInput({
     createProjectHandler,
     handleLocalFiles,
     handleGithubFetch,
-    handleLoadRun
+    handleLoadRun,
+    loading,
+    githubProgress,
+    githubReport,
+    setGithubSelection,
+    cancelGithubFetch
   } = useFileInput({
     onFilesReady,
     onSelectProject,
@@ -87,9 +99,18 @@ export default function FileInput({
   }, [selectedProjectId, loadRuns, demoMode])
 
   // Effective runs: if demoMode or demoRuns provided, use demoRuns
-  const effectiveRuns = (demoMode && demoRuns?.length) ? demoRuns : runs
+  const effectiveRuns = (demoMode && demoRuns?.length) ? demoRuns : (runsProp?.length ? runsProp : runs)
   const effectiveRunId = (demoMode && demoRuns?.length) ? (selectedRunId || demoRuns[0]?.id) : selectedRunId
   const effectiveSelectedRun = effectiveRuns.find(r => r.id === effectiveRunId) || (demoMode ? demoRuns[0] : null)
+  const previousRun = effectiveSelectedRun
+    ? getPreviousRun(effectiveRuns, effectiveSelectedRun.id, selectedProject?.id)
+    : null
+  const canCompare = Boolean(previousRun)
+  const compareHint = (effectiveRuns?.length || 0) < 2
+    ? 'Compare changes after next analysis'
+    : 'Select a different run to compare'
+
+  const comparisonRef = useRef(null)
 
   const latestNodes = effectiveRuns[0]?.snapshot?.nodes || []
   // Wrap handleLoadRun to ensure tab context is preserved
@@ -99,6 +120,21 @@ export default function FileInput({
     }
     handleLoadRun(runOrId)
   }, [handleLoadRun, activeTab, onTabChange])
+
+  const handleOpenArchitecture = useCallback(() => {
+    if (!effectiveSelectedRun) return
+    if (effectiveSelectedRun.snapshot) {
+      onLoadRun(effectiveSelectedRun.snapshot, effectiveSelectedRun)
+      if (onSelectRun) onSelectRun(effectiveSelectedRun)
+    } else {
+      handleLoadRun(effectiveSelectedRun)
+    }
+  }, [effectiveSelectedRun, onLoadRun, onSelectRun, handleLoadRun])
+
+  const handleCompareRuns = useCallback(() => {
+    const diffButton = comparisonRef.current?.querySelector('[data-testid="graph-diff-button"]')
+    if (diffButton) diffButton.click()
+  }, [])
 
   const hasAnalysisError = error || analysisError
 
@@ -114,9 +150,9 @@ export default function FileInput({
         flex: 1,
         width: '100%',
         minWidth: 0,
-        height: '100vh',
-        background: '#07090e',
-        color: '#ededed',
+        height: '100%',
+        background: 'var(--bg-main)',
+        color: 'var(--text-primary)',
         fontFamily: 'Inter, ui-sans-serif, system-ui',
         overflow: 'hidden'
       }}
@@ -142,16 +178,14 @@ export default function FileInput({
         minWidth: 0,
         display: 'flex',
         flexDirection: 'column',
-        background: '#07090e'
+        background: 'var(--bg-main)'
       }}>
         {!hideHeader && (
           <header style={{
             height: '64px',
             flexShrink: 0,
-            borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-            background: 'rgba(10, 14, 23, 0.85)',
-            backdropFilter: 'blur(20px)',
-            WebkitBackdropFilter: 'blur(20px)',
+            borderBottom: '1px solid var(--border-default)',
+            background: 'var(--glass-bg)',
             display: 'flex',
             alignItems: 'center',
             padding: '0 28px',
@@ -187,16 +221,16 @@ export default function FileInput({
                 style={{
                   padding: '7px 16px',
                   borderRadius: '8px',
-                  background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(168, 85, 247, 0.25))',
-                  border: '1px solid rgba(129, 140, 248, 0.45)',
-                  color: '#e0e7ff',
+                  background: 'var(--bg-surface)',
+                  border: '1px solid var(--color-primary-border)',
+                  color: 'var(--color-primary)',
                   fontSize: '12.5px',
                   fontWeight: '700',
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
                   gap: '6px',
-                  boxShadow: '0 2px 10px rgba(99, 102, 241, 0.2)',
+                  boxShadow: 'none',
                   transition: 'all 0.18s ease'
                 }}
                 onMouseEnter={e => e.currentTarget.style.transform = 'translateY(-1px)'}
@@ -213,9 +247,9 @@ export default function FileInput({
                 style={{
                   padding: '7px 14px',
                   borderRadius: '8px',
-                  background: 'rgba(255, 255, 255, 0.04)',
-                  border: '1px solid rgba(255, 255, 255, 0.1)',
-                  color: apiKey ? '#34d399' : '#cbd5e1',
+                  background: 'var(--bg-input)',
+                  border: '1px solid var(--border-default)',
+                  color: apiKey ? 'var(--status-success)' : 'var(--text-secondary)',
                   fontSize: '12px',
                   fontWeight: '600',
                   cursor: 'pointer',
@@ -224,14 +258,14 @@ export default function FileInput({
                   gap: '6px',
                   transition: 'all 0.15s ease'
                 }}
-                onMouseEnter={e => e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)'}
-                onMouseLeave={e => e.currentTarget.style.background = 'rgba(255, 255, 255, 0.04)'}
+                onMouseEnter={e => e.currentTarget.style.background = 'var(--bg-hover)'}
+                onMouseLeave={e => e.currentTarget.style.background = 'var(--bg-input)'}
               >
                 <span>⚙</span>
                 <span>Settings</span>
                 {apiKey ? (
                   <span style={{
-                    width: '6px', height: '6px', borderRadius: '50%', background: '#10b981'
+                    width: '6px', height: '6px', borderRadius: '50%', background: 'var(--status-success)'
                   }} />
                 ) : null}
               </button>
@@ -242,13 +276,13 @@ export default function FileInput({
                 gap: '6px',
                 padding: '5px 10px',
                 borderRadius: '6px',
-                background: 'rgba(16, 185, 129, 0.08)',
-                border: '1px solid rgba(16, 185, 129, 0.2)',
+                background: 'var(--bg-surface)',
+                border: '1px solid var(--border-default)',
                 fontSize: '11.5px',
-                color: '#34d399',
+                color: 'var(--status-success)',
                 fontFamily: "'JetBrains Mono', 'Fira Code', monospace"
               }}>
-                <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#10b981' }} />
+                <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'var(--status-success)' }} />
                 <span>Ready</span>
               </div>
             </div>
@@ -256,35 +290,62 @@ export default function FileInput({
         )}
 
         {activeTab === 'Runs' ? (
-          <div style={{
-            display: 'flex',
-            flexDirection: 'column',
-            flex: 1,
-            minHeight: 0,
-            overflow: 'hidden'
-          }}>
-            <div style={{ flexShrink: 0 }}>
+          <div className="rv-runs-root">
+            <div className="rv-runs-toolbar">
+              <h1 className="rv-runs-heading">
+                Analysis history
+                <span className="rv-runs-count">{effectiveRuns?.length || 0}</span>
+              </h1>
+              <div className="rv-runs-actions">
+                <button
+                  type="button"
+                  className="rv-runs-button"
+                  data-testid="runs-compare-button"
+                  onClick={handleCompareRuns}
+                  disabled={!canCompare}
+                  title={canCompare ? 'Open graph diff for the previous run' : compareHint}
+                >
+                  Compare runs
+                </button>
+                <button
+                  type="button"
+                  className="rv-runs-button rv-runs-button--primary"
+                  data-testid="runs-open-architecture-button"
+                  onClick={handleOpenArchitecture}
+                  disabled={!effectiveSelectedRun}
+                >
+                  Open architecture
+                </button>
+              </div>
+            </div>
+            {!canCompare && (
+              <div className="rv-runs-compare-hint" data-testid="runs-compare-hint">{compareHint}</div>
+            )}
+            <div className="rv-runs-comparison" ref={comparisonRef}>
               <RunComparisonPanel
                 runs={effectiveRuns}
                 currentRun={effectiveSelectedRun}
                 selectedProject={selectedProject}
               />
             </div>
-            <div style={{
-              flex: 1,
-              minHeight: 0,
-              overflowY: 'auto'
-            }}>
-              <RunsSidebar
-                runs={effectiveRuns}
-                loading={demoMode ? false : runsLoading}
-                error={demoMode ? null : runsError}
-                selectedProject={selectedProject}
-                selectedRunId={effectiveRunId}
-                isAnalyzing={isAnalyzing}
-                onRetry={() => selectedProject && loadRuns(selectedProject.id)}
-                onSelectRun={handleSelectRunWithContext}
-              />
+            <div className="rv-runs-workspace">
+              <aside className="rv-runs-list-pane">
+                <div className="rv-runs-list">
+                  <RunsSidebar
+                    runs={effectiveRuns}
+                    loading={demoMode ? false : runsLoading}
+                    error={demoMode ? null : runsError}
+                    selectedProject={selectedProject}
+                    selectedRunId={effectiveRunId}
+                    isAnalyzing={isAnalyzing}
+                    onRetry={() => selectedProject && loadRuns(selectedProject.id)}
+                    onSelectRun={handleSelectRunWithContext}
+                  />
+                </div>
+              </aside>
+              <section className="rv-runs-detail-pane" data-testid="runs-detail-pane">
+                <RunDetailPanel run={effectiveSelectedRun} />
+              </section>
             </div>
           </div>
         ) : (
@@ -296,6 +357,11 @@ export default function FileInput({
             runs={effectiveRuns}
             selectedProject={selectedProject}
             isAnalyzing={isAnalyzing}
+            loading={loading}
+            githubProgress={githubProgress}
+            githubReport={githubReport}
+            setGithubSelection={setGithubSelection}
+            cancelGithubFetch={cancelGithubFetch}
             hasAnalysisError={hasAnalysisError}
             analysisError={error}
             analysisSuccess={analysisSuccess}
@@ -331,6 +397,9 @@ export default function FileInput({
         onClose={() => setShowSettings(false)}
         apiKey={apiKey}
         onApiKeyChange={onApiKeyChange}
+        selectedModel={selectedModel}
+        onModelChange={onModelChange}
+        models={models}
       />
     </div>
   )

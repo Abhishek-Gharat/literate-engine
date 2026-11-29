@@ -1,4 +1,5 @@
 import { useState, useCallback } from 'react'
+import { isAuthMode } from '../services/runtimeConfig.js'
 
 const STORAGE_KEY = 'reactviz_api_key'
 
@@ -17,7 +18,7 @@ const STORAGE_KEY = 'reactviz_api_key'
 export function useApiKey() {
   const [apiKey, setApiKeyState] = useState(() => {
     // Initialize synchronously for SSR compatibility
-    if (typeof window !== 'undefined') {
+    if (typeof window !== 'undefined' && !isAuthMode()) {
       return localStorage.getItem(STORAGE_KEY) || ''
     }
     return ''
@@ -27,7 +28,7 @@ export function useApiKey() {
 
   const handleApiKeyChange = useCallback((value) => {
     setApiKeyState(value)
-    if (typeof window !== 'undefined') {
+    if (typeof window !== 'undefined' && !isAuthMode()) {
       localStorage.setItem(STORAGE_KEY, value)
     }
   }, [])

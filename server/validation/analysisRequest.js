@@ -1,5 +1,7 @@
-const MAX_FILES = 500
-const MAX_TOTAL_BYTES = 10 * 1024 * 1024
+import { LIMITS } from '../config/limits.js'
+
+const MAX_FILES = LIMITS.maxAnalysisFiles
+const MAX_TOTAL_BYTES = LIMITS.maxAnalysisBytes
 
 function getPayloadFiles(payload) {
   if (Array.isArray(payload?.files)) return payload.files

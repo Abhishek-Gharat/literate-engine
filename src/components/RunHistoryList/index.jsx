@@ -39,30 +39,30 @@ function RunHistoryItem({ run, isSelected, isDisabled, onSelect }) {
           padding: '10px 12px',
           borderRadius: '6px',
           cursor: isDisabled ? 'not-allowed' : 'pointer',
-          background: isSelected ? '#e2e2e222' : '#1a1a1a',
-          border: isSelected ? '1px solid #e2e2e244' : '1px solid rgba(255,255,255,0.12)',
+          background: isSelected ? 'var(--primary-muted)' : 'var(--bg-surface)',
+          border: isSelected ? '1px solid var(--color-primary-border)' : '1px solid var(--border-default)',
           opacity: isDisabled ? 0.5 : 1,
           transition: 'all 0.15s',
           outline: 'none',
           textAlign: 'left',
-          color: '#f1f5f9',
+          color: 'var(--text-primary)',
           fontFamily: 'inherit',
           fontSize: 'inherit'
         }}
         onMouseEnter={e => {
           if (!isDisabled && !isSelected) {
-            e.currentTarget.style.borderColor = '#e2e2e244'
+            e.currentTarget.style.borderColor = 'var(--color-primary-border)'
           }
         }}
         onMouseLeave={e => {
           if (!isSelected) {
-            e.currentTarget.style.borderColor = 'rgba(255,255,255,0.12)'
+            e.currentTarget.style.borderColor = 'var(--border-default)'
           }
         }}
       >
         <div style={{
           fontSize: '11px',
-          color: '#a0a0a0',
+          color: 'var(--text-muted)',
           marginBottom: '4px'
         }}>
           {dateLabel}
@@ -72,7 +72,7 @@ function RunHistoryItem({ run, isSelected, isDisabled, onSelect }) {
             display: 'flex',
             gap: '8px',
             fontSize: '11px',
-            color: '#6b6b6b'
+            color: 'var(--text-muted)'
           }}>
             {stats.totalFiles > 0 && <span>{stats.totalFiles} files</span>}
             {stats.totalComponents > 0 && <span>{stats.totalComponents} comps</span>}
@@ -80,7 +80,7 @@ function RunHistoryItem({ run, isSelected, isDisabled, onSelect }) {
         )}
         <div style={{
           fontSize: '11px',
-          color: '#e2e2e2',
+          color: 'var(--text-primary)',
           marginTop: '6px',
           fontWeight: '500'
         }}>
@@ -124,10 +124,10 @@ export default function RunHistoryList({
   if (loading) {
     return (
       <div data-testid="run-history-loading" style={{ padding: '40px 20px', textAlign: 'center' }}>
-        <div style={{ color: '#64748b', marginBottom: '12px' }}>
+        <div style={{ color: 'var(--text-muted)', marginBottom: '12px' }}>
           <span style={{ fontSize: '24px' }}>⏳</span>
         </div>
-        <div style={{ color: '#94a3b8', fontSize: '13px' }}>
+        <div style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>
           Loading runs...
         </div>
       </div>
@@ -139,8 +139,8 @@ export default function RunHistoryList({
     const errorMessage = typeof error === 'string' ? error : error?.message || 'Failed to load runs'
     return (
       <div data-testid="run-history-error" style={{ padding: '20px', textAlign: 'center' }}>
-        <div style={{ color: '#ef4444', marginBottom: '12px', fontSize: '24px' }}>⚠️</div>
-        <div style={{ color: '#ef4444', fontSize: '13px', marginBottom: '12px' }}>
+        <div style={{ color: 'var(--status-error)', marginBottom: '12px', fontSize: '24px' }}>⚠️</div>
+        <div style={{ color: 'var(--status-error)', fontSize: '13px', marginBottom: '12px' }}>
           {errorMessage}
         </div>
         <button
@@ -151,9 +151,9 @@ export default function RunHistoryList({
           style={{
             padding: '6px 12px',
             background: 'transparent',
-            border: '1px solid #e2e2e2',
+            border: '1px solid var(--border-light)',
             borderRadius: '6px',
-            color: '#e2e2e2',
+            color: 'var(--text-primary)',
             cursor: loading ? 'not-allowed' : 'pointer',
             fontSize: '12px'
           }}
@@ -175,10 +175,10 @@ export default function RunHistoryList({
         }}
       >
         <div style={{ fontSize: '32px', marginBottom: '12px' }}>📭</div>
-        <div style={{ fontSize: '13px', color: '#94a3b8', marginBottom: '8px' }}>
+        <div style={{ fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '8px' }}>
           No Runs Yet
         </div>
-        <div style={{ fontSize: '12px', color: '#64748b' }}>
+        <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
           Analyze files to save your first run
         </div>
       </div>

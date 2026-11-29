@@ -16,17 +16,17 @@ export default function AIExplainPanel({ selectedNode, depMap, stats }) {
   return (
     <div style={{
       position: 'absolute', bottom: '20px', left: '20px',
-      background: '#111111', border: '1px solid rgba(255,255,255,0.1)',
+      background: 'var(--bg-panel)', border: '1px solid var(--border-default)',
       borderRadius: '12px', padding: '16px',
-      width: '300px', zIndex: 10, color: '#ededed',
+      width: '300px', zIndex: 10, color: 'var(--text-primary)',
       fontFamily: 'Inter, system-ui, sans-serif',
-      boxShadow: '0 8px 32px rgba(0,0,0,0.4)'
+      boxShadow: 'none'
     }}>
 
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
         <span style={{ fontSize: '16px' }}>✦</span>
-        <span style={{ fontWeight: '700', fontSize: '14px', color: '#ffffff' }}>AI Explain</span>
+        <span style={{ fontWeight: '700', fontSize: '14px', color: 'var(--text-primary)' }}>AI Explain</span>
       </div>
 
       {/* API Key input */}
@@ -39,23 +39,23 @@ export default function AIExplainPanel({ selectedNode, depMap, stats }) {
             placeholder="OpenRouter API key"
             style={{
               flex: 1, padding: '7px 10px',
-              background: '#0a0a0a', border: '1px solid rgba(255,255,255,0.1)',
-              borderRadius: '6px', color: '#ededed',
+              background: 'var(--bg-input)', border: '1px solid var(--border-default)',
+              borderRadius: '6px', color: 'var(--text-primary)',
               fontSize: '12px', outline: 'none'
             }}
           />
           <button
             onClick={() => setShowKey(s => !s)}
             style={{
-              padding: '6px 10px', background: '#1a1a1a',
-              border: '1px solid rgba(255,255,255,0.1)', borderRadius: '6px',
-              color: '#a1a1a1', cursor: 'pointer', fontSize: '12px'
+              padding: '6px 10px', background: 'var(--bg-hover)',
+              border: '1px solid var(--border-default)', borderRadius: '6px',
+              color: 'var(--text-secondary)', cursor: 'pointer', fontSize: '12px'
             }}
           >
             {showKey ? 'Hide' : 'Show'}
           </button>
         </div>
-        <p style={{ color: '#71717a', fontSize: '11px', margin: '4px 0 0' }}>
+        <p style={{ color: 'var(--text-muted)', fontSize: '11px', margin: '4px 0 0' }}>
           Free key: openrouter.ai → Sign up → Free tier
         </p>
       </div>
@@ -67,9 +67,9 @@ export default function AIExplainPanel({ selectedNode, depMap, stats }) {
           disabled={!selectedNode || loading}
           style={{
             flex: 1, padding: '8px',
-            background: selectedNode && !loading ? '#ffffff' : '#1a1a1a',
+            background: selectedNode && !loading ? 'var(--accent-default)' : 'var(--bg-hover)',
             border: 'none', borderRadius: '6px',
-            color: selectedNode && !loading ? '#000000' : '#71717a',
+            color: selectedNode && !loading ? 'var(--bg-surface)' : 'var(--text-muted)',
             cursor: selectedNode && !loading ? 'pointer' : 'not-allowed',
             fontSize: '12px', fontWeight: '600'
           }}
@@ -81,9 +81,9 @@ export default function AIExplainPanel({ selectedNode, depMap, stats }) {
           disabled={loading}
           style={{
             flex: 1, padding: '8px',
-            background: !loading ? '#1a1a1a' : '#1a1a1a',
-            border: '1px solid rgba(255,255,255,0.2)', borderRadius: '6px',
-            color: !loading ? '#ededed' : '#71717a', cursor: loading ? 'not-allowed' : 'pointer',
+            background: 'var(--bg-hover)',
+            border: '1px solid var(--border-light)', borderRadius: '6px',
+            color: !loading ? 'var(--text-primary)' : 'var(--text-muted)', cursor: loading ? 'not-allowed' : 'pointer',
             fontSize: '12px', fontWeight: '600'
           }}
         >
@@ -93,24 +93,24 @@ export default function AIExplainPanel({ selectedNode, depMap, stats }) {
 
       {/* Output */}
       {loading && !explanation && (
-        <div style={{ color: '#ffffff', fontSize: '13px' }}>⏳ Thinking...</div>
+        <div style={{ color: 'var(--text-primary)', fontSize: '13px' }}>⏳ Thinking...</div>
       )}
       {error && (
-        <div style={{ color: '#ff5c5c', fontSize: '12px' }}>❌ {error}</div>
+        <div style={{ color: 'var(--status-error)', fontSize: '12px' }}>❌ {error}</div>
       )}
       {explanation && (
         <div style={{
-          background: '#0a0a0a', borderRadius: '8px',
+          background: 'var(--bg-input)', borderRadius: '8px',
           padding: '12px', fontSize: '13px',
-          color: '#ededed', lineHeight: '1.6',
-          border: '1px solid rgba(255,255,255,0.1)', whiteSpace: 'pre-wrap'
+          color: 'var(--text-primary)', lineHeight: '1.6',
+          border: '1px solid var(--border-default)', whiteSpace: 'pre-wrap'
         }}>
           {explanation}
         </div>
       )}
 
       {!selectedNode && !explanation && !loading && (
-        <p style={{ color: '#71717a', fontSize: '12px', margin: 0 }}>
+        <p style={{ color: 'var(--text-muted)', fontSize: '12px', margin: 0 }}>
           Click a node, then press "Explain Node"
         </p>
       )}

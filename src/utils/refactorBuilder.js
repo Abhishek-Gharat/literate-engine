@@ -67,6 +67,7 @@ Dependency Context:
 
 ${sourceContent ? `#### Current Content of \`${source}\`:\n\`\`\`jsx\n${sourceContent.slice(0, 1500)}\n\`\`\`\n` : ''}
 ${targetContent ? `#### Current Content of \`${target}\`:\n\`\`\`jsx\n${targetContent.slice(0, 1500)}\n\`\`\`\n` : ''}
+${!sourceContent || !targetContent ? '- Source content is unavailable for at least one file; do not claim to have inspected it.\n' : ''}
 
 Please analyze this cycle, explain how to break it by extracting the shared logic/types into an intermediary file, and provide the exact patch.`
   }
@@ -141,6 +142,27 @@ export function parseRefactorResponse(text) {
     files,
     patch: patch || generateUnifiedPatchFromFiles(files),
   }
+}
+
+export function validateRefactorPlan(plan, { files = [], nodes = [] } = {}) {
+  const warnings = []
+  const available = new Set((Array.isArray(files) ? files : [])
+    .map(f => f.path || f.fullPath || f.name).filter(Boolean))
+  const graphIds = new Set((Array.isArray(nodes) ? nodes : [])
+    .map(n => n.id || n.data?.path).filter(Boolean))
+  ;(plan?.files || []).forEach((file) => {
+    if (file.status !== 'created' && !available.has(file.path) && !graphIds.has(file.path)) {
+      warnings.push(`Unverified path: ${file.path}`)
+    }
+  })
+  const patchPaths = [...String(plan?.patch || '').matchAll(/^\+\+\+ b\/(.+)$/gm)].map(m => m[1].trim())
+  patchPaths.forEach((filePath) => {
+    if (!(plan?.files || []).some(f => f.path === filePath)) {
+      warnings.push(`Patch path is not backed by a proposed file: ${filePath}`)
+    }
+  })
+  if (available.size === 0) warnings.push('No source content was available; proposed code and patches are unverified.')
+  return warnings
 }
 
 /**

@@ -17,7 +17,7 @@ export default function RunDetailSummary({ stats, hasSnapshot, insight }) {
       <div
         style={{
           fontSize: '11px',
-          color: '#7c3aed',
+          color: 'var(--accent-default)',
           fontWeight: '600',
           textTransform: 'uppercase',
           letterSpacing: '1px',
@@ -30,9 +30,9 @@ export default function RunDetailSummary({ stats, hasSnapshot, insight }) {
         data-testid="run-detail-summary"
         style={{
           padding: '16px',
-          background: 'linear-gradient(135deg, #1e293b, #13131f)',
+          background: 'var(--bg-card)',
           borderRadius: '8px',
-          border: '1px solid #334155'
+          border: '1px solid var(--border-default)'
         }}
       >
         <div
@@ -44,31 +44,31 @@ export default function RunDetailSummary({ stats, hasSnapshot, insight }) {
           }}
         >
           <div>
-            <div style={{ fontSize: '11px', color: '#64748b', marginBottom: '2px' }}>Files</div>
-            <div style={{ fontSize: '18px', color: '#f1f5f9', fontWeight: '600' }}>{totalFiles}</div>
+            <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '2px' }}>Files</div>
+            <div style={{ fontSize: '18px', color: 'var(--text-primary)', fontWeight: '600' }}>{totalFiles}</div>
           </div>
           <div>
-            <div style={{ fontSize: '11px', color: '#64748b', marginBottom: '2px' }}>Components</div>
-            <div style={{ fontSize: '18px', color: '#f1f5f9', fontWeight: '600' }}>{totalComponents}</div>
+            <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '2px' }}>Components</div>
+            <div style={{ fontSize: '18px', color: 'var(--text-primary)', fontWeight: '600' }}>{totalComponents}</div>
           </div>
         </div>
         <div
           style={{
             padding: '8px 12px',
-            background: hasSnapshot ? '#22c55e15' : '#334155',
+            background: hasSnapshot ? 'var(--primary-muted)' : 'var(--bg-hover)',
             borderRadius: '6px',
-            border: hasSnapshot ? '1px solid #22c55e30' : '1px solid #475569',
+            border: hasSnapshot ? '1px solid var(--color-primary-border)' : '1px solid var(--border-default)',
             display: 'flex',
             alignItems: 'center',
             gap: '6px',
             marginBottom: '10px'
           }}
         >
-          <span style={{ fontSize: '10px', color: hasSnapshot ? '#22c55e' : '#94a3b8' }}>
+          <span style={{ fontSize: '10px', color: hasSnapshot ? 'var(--status-success)' : 'var(--text-secondary)' }}>
             {hasSnapshot ? '✓ Snapshot ready' : '— No snapshot'}
           </span>
         </div>
-        <div style={{ fontSize: '13px', color: '#a78bfa', fontWeight: '500' }}>
+        <div style={{ fontSize: '13px', color: 'var(--accent-default)', fontWeight: '500' }}>
           {insight}
         </div>
       </div>

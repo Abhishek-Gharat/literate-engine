@@ -1,3 +1,6 @@
+import { isAuthMode } from './runtimeConfig.js'
+import { mutationHeaders } from './csrfHeaders.js'
+
 const API_BASE = import.meta.env.VITE_REACTVIZ_API_URL || ''
 
 // Default timeout for API requests (fast failure for offline detection)
@@ -39,6 +42,11 @@ function saveLocalProjects(projects) {
   }
 }
 
+function handleApiError(error) {
+  if (error instanceof Error) return error
+  return new Error(error?.message || String(error) || 'API request failed')
+}
+
 // Try a request with fallback to local storage on network error
 async function fetchWithColdStartFallback(url, options = {}) {
   const { timeout, ...fetchOptions } = options
@@ -50,6 +58,7 @@ async function fetchWithColdStartFallback(url, options = {}) {
   try {
     const response = await fetch(url, {
       ...fetchOptions,
+      credentials: 'include',
       signal: controller.signal,
     })
     clearTimeout(timeoutId)
@@ -66,7 +75,7 @@ export async function createProject(name, description = '') {
   try {
     const response = await fetchWithColdStartFallback(`${API_BASE}/api/projects`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: await mutationHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ name: name.trim(), description: description.trim() || null }),
     })
 
@@ -82,6 +91,7 @@ export async function createProject(name, description = '') {
     if (error.code === 'DUPLICATE_PROJECT_NAME' || (error.message && error.message.includes('already exists'))) {
       throw error
     }
+    if (isAuthMode()) throw error
     console.warn('[ProjectsAPI] Backend unavailable, falling back to local storage:', error.message)
     const existingProjects = getLocalProjects()
     const trimmedName = name.trim()
@@ -120,9 +130,10 @@ export async function listProjects() {
     const data = await response.json()
     return data.projects || []
   } catch (error) {
+    if (isAuthMode()) throw error
     console.warn('[ProjectsAPI] Backend unavailable, falling back to local projects:', error.message)
     const projects = getLocalProjects()
-    return projects.sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at))
+    return projects.toSorted((a, b) => new Date(b.updated_at) - new Date(a.updated_at))
   }
 }
 
@@ -137,6 +148,7 @@ export async function getProject(id) {
 
     return response.json()
   } catch (error) {
+    if (isAuthMode()) throw error
     console.warn('[ProjectsAPI] Backend unavailable, falling back to local project:', error.message)
     const projects = getLocalProjects()
     const project = projects.find(p => p.id === id)
@@ -148,7 +160,7 @@ export async function getProject(id) {
  * Update a project's run count - used when creating/deleting runs
  */
 export function updateProjectRunCount(projectId, delta) {
-  if (isBackendAvailable()) return
+  if (isAuthMode() || isBackendAvailable()) return
 
   const projects = getLocalProjects()
   const project = projects.find(p => p.id === projectId)
@@ -163,6 +175,7 @@ export function updateProjectRunCount(projectId, delta) {
  * Clear all local projects (for debugging/testing)
  */
 export function clearLocalProjects() {
+  if (isAuthMode()) return
   try {
     localStorage.removeItem(PROJECTS_STORAGE_KEY)
     console.log('[ProjectsAPI] Cleared all local projects')

@@ -9,16 +9,16 @@ export default function RunDetailActionHint() {
       data-testid="run-detail-action-hint"
       style={{
         padding: '16px',
-        background: 'linear-gradient(135deg, #7c3aed15, #4f46e515)',
+        background: 'var(--primary-muted)',
         borderRadius: '8px',
-        border: '1px solid #7c3aed30',
+        border: '1px solid var(--color-primary-border)',
         textAlign: 'center'
       }}
     >
-      <div style={{ fontSize: '13px', color: '#a78bfa', fontWeight: '500', marginBottom: '4px' }}>
+      <div style={{ fontSize: '13px', color: 'var(--accent-default)', fontWeight: '500', marginBottom: '4px' }}>
         Click "View Graph" to open visualization
       </div>
-      <div style={{ fontSize: '12px', color: '#7c3aed' }}>
+      <div style={{ fontSize: '12px', color: 'var(--accent-default)' }}>
         Explore the component dependency graph
       </div>
     </div>

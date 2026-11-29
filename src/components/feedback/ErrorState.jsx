@@ -20,7 +20,7 @@ export default function ErrorState({ message = 'An error occurred', testId = 'er
       }}
     >
       <div style={{ fontSize: '32px', marginBottom: '12px' }}>⚠️</div>
-      <div style={{ fontSize: '13px', color: '#ef4444', marginBottom: '4px' }}>
+      <div style={{ fontSize: '13px', color: 'var(--status-error)', marginBottom: '4px' }}>
         {errorMessage}
       </div>
     </div>

@@ -1,17 +1,24 @@
 import React from 'react'
 
-/**
- * ChatErrorMessage - Error display in chat
- */
-export default function ChatErrorMessage({ error }) {
+export default function ChatErrorMessage({ error, onRetry }) {
   return (
-    <div style={{
+    <div role="alert" style={{
       padding: '10px 12px',
-      background: '#1a0a0a',
-      border: '1px solid #7f1d1d',
+      background: 'var(--bg-surface)',
+      border: '1px solid var(--border-light)',
       borderRadius: '8px',
-      color: '#fca5a5',
+      color: 'var(--status-error)',
       fontSize: '12px'
-    }}>❌ {error}</div>
+    }}>
+      <span>{error}</span>
+      {onRetry && (
+        <button
+          type="button"
+          onClick={onRetry}
+          data-testid="ai-error-retry"
+          style={{ marginLeft: 10, border: '1px solid var(--border-default)', borderRadius: 6, background: 'transparent', color: 'var(--accent-default)', fontSize: 10, padding: '3px 8px', cursor: 'pointer' }}
+        >Retry</button>
+      )}
+    </div>
   )
 }

@@ -17,15 +17,15 @@ export default function StatRow({ label, value, testId }) {
         justifyContent: 'space-between',
         alignItems: 'center',
         padding: '14px 16px',
-        background: '#13131f',
+        background: 'var(--bg-input)',
         borderRadius: '8px',
         marginBottom: '10px',
-        border: '1px solid #1e1e2e',
+        border: '1px solid var(--border-default)',
         transition: 'all 0.2s'
       }}
     >
-      <span style={{ fontSize: '13px', color: '#94a3b8', fontWeight: '500' }}>{label}</span>
-      <span style={{ fontSize: '16px', color: '#f1f5f9', fontWeight: '600' }}>{value}</span>
+      <span style={{ fontSize: '13px', color: 'var(--text-secondary)', fontWeight: '500' }}>{label}</span>
+      <span style={{ fontSize: '16px', color: 'var(--text-primary)', fontWeight: '600' }}>{value}</span>
     </div>
   )
 }

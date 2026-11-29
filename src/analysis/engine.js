@@ -141,6 +141,24 @@ function buildExportUsageIndex(resolvedRecords) {
   return { usedNames, fullyUsed }
 }
 
+function locallyUsedExports(content, names) {
+  const withoutDeclarations = String(content || '')
+    .replace(/\bexport\s*\{[^}]*\}/g, '')
+    .replace(/\bexport\s+(?:default\s+)?(?:async\s+)?(?:function|class|const|let|var)\s+[A-Za-z_$][\w$]*/g, '')
+  const result = new Set()
+  names.forEach((name) => {
+    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    if (new RegExp(`\\b${escaped}\\b`).test(withoutDeclarations)) result.add(name)
+  })
+  return result
+}
+
+function isPublicEntry(node) {
+  const type = node.type
+  return type === 'root' || type === 'entry' || type === 'page' || type === 'index' ||
+    /(^|\/)index\.(jsx?|tsx?)$/.test(node.id)
+}
+
 const USE_CONTEXT_RE = /useContext\s*\(\s*([A-Za-z_$][\w$]*)/g
 const USE_STATE_RE = /useState\s*[(<]/g
 
@@ -226,10 +244,29 @@ export function analyzeProject(files, options = {}) {
     const exported = exportsByFile[node.id]
     if (!exported || exportUsage.fullyUsed.has(node.id)) {
       node.deadExports = []
+      node.exportUsage = {
+        external: [],
+        local: [],
+        public: exported ? [...exported.names] : [],
+        uncertain: exported && exportUsage.fullyUsed.has(node.id) ? [...exported.names] : [],
+        dead: [],
+      }
       continue
     }
-    const used = exportUsage.usedNames.get(node.id) || EMPTY_NAME_SET
-    node.deadExports = [...exported.names].filter((name) => !used.has(name)).sort()
+    const external = exportUsage.usedNames.get(node.id) || EMPTY_NAME_SET
+    const local = locallyUsedExports(contentByName.get(node.id), exported.names)
+    const publicExports = isPublicEntry(node) ? new Set(exported.names) : new Set()
+    const dead = [...exported.names]
+      .filter((name) => !external.has(name) && !local.has(name) && !publicExports.has(name))
+      .sort()
+    node.exportUsage = {
+      external: [...external],
+      local: [...local].filter(name => !external.has(name)),
+      public: [...publicExports],
+      uncertain: [],
+      dead,
+    }
+    node.deadExports = dead
   }
   const totalDeadExports = nodes.reduce((sum, node) => sum + node.deadExports.length, 0)
 

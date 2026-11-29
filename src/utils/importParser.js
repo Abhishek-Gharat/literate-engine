@@ -48,6 +48,12 @@ function joinPath(...parts) {
   return normalizePosix(parts.filter(Boolean).join('/'))
 }
 
+const BUNDLER_QUERY = /\?(worker|raw|url|inline|asset)(?:&.*)?$/i
+
+function stripBundlerQuery(specifier) {
+  return String(specifier).replace(BUNDLER_QUERY, '')
+}
+
 function isRelativeImport(specifier) {
   return specifier.startsWith('./') || specifier.startsWith('../')
 }
@@ -406,13 +412,14 @@ export function resolveImportRecords(records, files) {
 
     let basePath = null
     let shouldReportUnresolved = false
+    const specifierPath = stripBundlerQuery(specifier)
 
-    if (isRelativeImport(specifier)) {
-      basePath = joinPath(dirname(source), specifier)
+    if (isRelativeImport(specifierPath)) {
+      basePath = joinPath(dirname(source), specifierPath)
       shouldReportUnresolved = true
     } else {
-      basePath = applyAlias(specifier, aliasRules)
-      shouldReportUnresolved = Boolean(basePath) || isLikelyAlias(specifier)
+      basePath = applyAlias(specifierPath, aliasRules)
+      shouldReportUnresolved = Boolean(basePath) || isLikelyAlias(specifierPath)
     }
 
     if (!basePath) {
@@ -422,7 +429,7 @@ export function resolveImportRecords(records, files) {
     const resolvedTarget = resolveCandidate(basePath, fileLookup)
     resolvedRecords.push({
       ...record,
-      target: resolvedTarget || unresolvedTarget(source, specifier),
+      target: resolvedTarget || unresolvedTarget(source, specifierPath),
       resolved: Boolean(resolvedTarget),
       edgeType: resolvedTarget ? importType : 'unresolved',
     })
@@ -434,7 +441,7 @@ export function resolveImportRecords(records, files) {
         file: source,
         importPath: specifier,
         importType,
-        resolvedAs: unresolvedTarget(source, specifier),
+        resolvedAs: unresolvedTarget(source, specifierPath),
       })
     }
   })

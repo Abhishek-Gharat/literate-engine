@@ -39,13 +39,13 @@ export function AnimateCopyButton({
         gap: '6px',
         padding: '6px 12px',
         background: copied
-          ? 'rgba(16, 185, 129, 0.16)'
-          : 'rgba(255, 255, 255, 0.05)',
+          ? 'var(--primary-muted)'
+          : 'var(--bg-hover)',
         border: copied
-          ? '1px solid rgba(16, 185, 129, 0.45)'
-          : '1px solid rgba(255, 255, 255, 0.1)',
+          ? '1px solid var(--color-primary-border)'
+          : '1px solid var(--border-default)',
         borderRadius: '7px',
-        color: copied ? '#34d399' : '#cbd5e1',
+        color: copied ? 'var(--status-success)' : 'var(--text-secondary)',
         fontSize: '12px',
         fontWeight: '600',
         cursor: 'pointer',

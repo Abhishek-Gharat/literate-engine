@@ -1,0 +1,8 @@
+:root {
+  --shell-height: 56px;
+  --statusbar-height: 28px;
+  --explorer-width: 232px;
+  --inspector-width: 280px;
+  --panel-header-height: 40px;
+  --toolbar-height: 44px;
+}

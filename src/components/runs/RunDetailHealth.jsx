@@ -2,9 +2,9 @@ import React, { useMemo } from 'react'
 import { computeHealthScore, getHealthColor } from '../../utils/healthScore.js'
 
 const STATUS_COLORS = {
-  good: '#22c55e',
-  warn: '#f59e0b',
-  bad: '#ef4444'
+  good: 'var(--status-success)',
+  warn: 'var(--status-warning)',
+  bad: 'var(--status-error)'
 }
 
 /**
@@ -20,10 +20,14 @@ export default function RunDetailHealth({ run }) {
     const nodes = snapshot.nodes || []
 
     if (nodes.length > 0) {
+      const unresolvedImports = typeof stats.unresolvedImports === 'number'
+        ? stats.unresolvedImports
+        : (run?.unresolvedImports || []).length
       const computed = computeHealthScore({
         nodes,
         cyclicEdges: snapshot.cyclicEdges || [],
-        unresolvedImports: (run?.unresolvedImports || []).length
+        unresolvedImports,
+        deadExportCount: typeof stats.deadExports === 'number' ? stats.deadExports : 0,
       })
       if (computed.score !== null) return computed
     }
@@ -49,7 +53,7 @@ export default function RunDetailHealth({ run }) {
       <div
         style={{
           fontSize: '11px',
-          color: '#64748b',
+          color: 'var(--text-muted)',
           fontWeight: '600',
           textTransform: 'uppercase',
           letterSpacing: '0.5px',
@@ -65,8 +69,8 @@ export default function RunDetailHealth({ run }) {
           alignItems: 'center',
           gap: '16px',
           padding: '14px',
-          background: `${color}12`,
-          border: `1px solid ${color}35`,
+          background: 'var(--bg-card)',
+          border: '1px solid var(--border-light)',
           borderRadius: '8px',
           marginBottom: health.breakdown.length > 0 ? '12px' : 0
         }}
@@ -75,14 +79,14 @@ export default function RunDetailHealth({ run }) {
           <span style={{ fontSize: '30px', fontWeight: '700', color, lineHeight: 1 }}>
             {health.score}
           </span>
-          <span style={{ fontSize: '12px', color: '#94a3b8' }}>/ 100</span>
+          <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>/ 100</span>
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div
             style={{
               height: '6px',
               borderRadius: '999px',
-              background: '#33415580',
+              background: 'var(--bg-hover)',
               overflow: 'hidden'
             }}
           >
@@ -105,8 +109,8 @@ export default function RunDetailHealth({ run }) {
               padding: '4px 10px',
               borderRadius: '6px',
               color,
-              border: `1px solid ${color}55`,
-              background: `${color}15`
+              border: '1px solid var(--border-light)',
+              background: 'var(--primary-muted)'
             }}
           >
             {health.grade}
@@ -123,23 +127,23 @@ export default function RunDetailHealth({ run }) {
             alignItems: 'center',
             justifyContent: 'space-between',
             padding: '7px 2px',
-            borderBottom: '1px solid #1e293b80',
+            borderBottom: '1px solid var(--border-default)',
             fontSize: '12px'
           }}
         >
-          <span style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#cbd5e1' }}>
+          <span style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-primary)' }}>
             <span
               style={{
                 width: '7px',
                 height: '7px',
                 borderRadius: '50%',
-                background: STATUS_COLORS[item.status] || '#94a3b8',
+                background: STATUS_COLORS[item.status] || 'var(--text-secondary)',
                 flexShrink: 0
               }}
             />
             {item.label}
           </span>
-          <span style={{ fontFamily: 'monospace', color: '#e2e8f0' }}>{item.value}</span>
+          <span style={{ fontFamily: 'monospace', color: 'var(--text-primary)' }}>{item.value}</span>
         </div>
       ))}
     </div>

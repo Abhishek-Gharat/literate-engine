@@ -174,6 +174,8 @@ function isOrphan(node) {
 }
 
 function isGodComponent(node) {
+  if (nodeTypeOf(node) !== 'component') return false
+  if (/(^|\/)(styles?|theme|tokens)\.(jsx?|tsx?)$/i.test(node.id || '')) return false
   return (
     importedByOf(node).length >= GOD_FAN_IN_THRESHOLD ||
     importsOf(node).length >= GOD_FAN_OUT_THRESHOLD

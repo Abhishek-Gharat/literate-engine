@@ -1,10 +1,12 @@
-import React, { useState, useRef, useEffect, useMemo } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { GitFork, Search, History } from 'lucide-react'
 import { searchArchitectureNodes } from '../../utils/architectureFilters.js'
 import { computeHealthScore, getHealthColor } from '../../utils/healthScore.js'
 
 export function ArchitectureToolbar({
   nodes = [],
+  edges = [],
   cyclicEdges = [],
   stats = {},
   searchTerm = '',
@@ -17,811 +19,302 @@ export function ArchitectureToolbar({
   issueFilter = 'all',
   onIssueFilterChange,
   onClearFilters,
+  onRestoreGraph,
   totalFilteredCount = 0,
   issuesPanelOpen = false,
   onToggleIssuesPanel,
   onOpenReview,
   onExport,
   issuesCount = { critical: 0, high: 0, total: 0 },
+  onToggleImpact,
+  showImpact = false,
 }) {
-  const [isSearchFocused, setIsSearchFocused] = useState(false)
-  const [showHealthModal, setShowHealthModal] = useState(false)
-  const [highlightedIndex, setHighlightedIndex] = useState(-1)
-  const searchContainerRef = useRef(null)
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [highlighted, setHighlighted] = useState(-1)
+  const [showHealth, setShowHealth] = useState(false)
+  const [menu, setMenu] = useState(null)
+  const searchRef = useRef(null)
+  const menuRef = useRef(null)
 
-  // Search Results
-  const searchResults = useMemo(() => {
-    return searchArchitectureNodes(nodes, searchTerm)
-  }, [nodes, searchTerm])
+  const results = useMemo(() => searchArchitectureNodes(nodes, searchTerm), [nodes, searchTerm])
 
-  // Reset highlight index when query changes (adjust state during render
-  // instead of in an effect, to avoid a cascading extra render pass)
-  const [lastSearchTerm, setLastSearchTerm] = useState(searchTerm)
-  if (lastSearchTerm !== searchTerm) {
-    setLastSearchTerm(searchTerm)
-    setHighlightedIndex(-1)
+  const [lastSearch, setLastSearch] = useState(searchTerm)
+  if (lastSearch !== searchTerm) {
+    setLastSearch(searchTerm)
+    setHighlighted(-1)
   }
 
-  // Architecture Health Breakdown
-  const healthData = useMemo(() => {
-    return computeHealthScore({
-      nodes,
-      cyclicEdges,
-      unresolvedImports: stats?.unresolvedImports || 0,
-      deadExportCount: stats?.deadExports || 0,
-    })
-  }, [nodes, cyclicEdges, stats])
-
-  // Count active filters
-  const activeFilterCount = (typeFilter !== 'all' ? 1 : 0) +
-    (riskFilter !== 'all' ? 1 : 0) +
-    (issueFilter !== 'all' ? 1 : 0)
-
-  // Keyboard navigation for search dropdown
-  const handleSearchKeyDown = (e) => {
-    if (!isSearchFocused || searchResults.total === 0) return
-    const total = searchResults.flat.length
-
-    if (e.key === 'ArrowDown') {
-      e.preventDefault()
-      setHighlightedIndex((prev) => (prev + 1 < total ? prev + 1 : 0))
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault()
-      setHighlightedIndex((prev) => (prev - 1 >= 0 ? prev - 1 : total - 1))
-    } else if (e.key === 'Enter') {
-      e.preventDefault()
-      if (highlightedIndex >= 0 && highlightedIndex < total) {
-        const item = searchResults.flat[highlightedIndex]
-        if (item) {
-          onSelectNode(item.raw)
-          setIsSearchFocused(false)
-        }
-      } else if (total > 0) {
-        onSelectNode(searchResults.flat[0].raw)
-        setIsSearchFocused(false)
-      }
-    } else if (e.key === 'Escape') {
-      setIsSearchFocused(false)
-    }
-  }
-
-  // Close search popover on outside click
   useEffect(() => {
-    function handleClickOutside(e) {
-      if (searchContainerRef.current && !searchContainerRef.current.contains(e.target)) {
-        setIsSearchFocused(false)
+    const close = (event) => {
+      if (searchRef.current && !searchRef.current.contains(event.target)) {
+        if (!searchTerm) setSearchOpen(false)
       }
+      if (menuRef.current && !menuRef.current.contains(event.target)) setMenu(null)
     }
-    document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [])
+    document.addEventListener('mousedown', close)
+    return () => document.removeEventListener('mousedown', close)
+  }, [searchTerm])
+
+  const health = useMemo(() => computeHealthScore({
+    nodes,
+    cyclicEdges,
+    unresolvedImports: stats?.unresolvedImports || 0,
+    deadExportCount: stats?.deadExports || 0,
+  }), [nodes, cyclicEdges, stats])
+
+  const extraFilters = (typeFilter !== 'all' ? 1 : 0) + (riskFilter !== 'all' ? 1 : 0) + (issueFilter !== 'all' ? 1 : 0)
+
+  const onKeyDown = (event) => {
+    if (!results.total) return
+    const total = results.flat.length
+    if (event.key === 'ArrowDown') {
+      event.preventDefault()
+      setHighlighted(prev => prev + 1 < total ? prev + 1 : 0)
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault()
+      setHighlighted(prev => prev - 1 >= 0 ? prev - 1 : total - 1)
+    } else if (event.key === 'Enter') {
+      event.preventDefault()
+      const item = results.flat[highlighted >= 0 ? highlighted : 0]
+      if (item) { onSelectNode(item.raw); setSearchOpen(false) }
+    } else if (event.key === 'Escape') {
+      setSearchOpen(false)
+    }
+  }
 
   return (
-    <div style={{
-      background: 'rgba(10, 14, 24, 0.85)',
-      backdropFilter: 'blur(16px)',
-      WebkitBackdropFilter: 'blur(16px)',
-      borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-      padding: '8px 16px',
-      display: 'flex',
-      flexDirection: 'column',
-      gap: '8px',
-      zIndex: 15,
-      position: 'relative'
-    }}>
-      {/* Top Row: Search + Filter Triggers + Health Score + Actions */}
-      <div style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: '12px',
-        flexWrap: 'wrap'
-      }}>
-        {/* Left Section: Search Control */}
-        <div ref={searchContainerRef} style={{ position: 'relative', width: '280px', minWidth: '200px' }}>
-          <div style={{
-            position: 'relative',
-            display: 'flex',
-            alignItems: 'center',
-          }}>
-            <span style={{
-              position: 'absolute',
-              left: '10px',
-              fontSize: '13px',
-              color: '#64748b',
-              pointerEvents: 'none'
-            }}>⌕</span>
-            <input
-              type="text"
-              placeholder="Search components, hooks, utils..."
-              value={searchTerm}
-              onChange={e => onSearchChange(e.target.value)}
-              onFocus={() => setIsSearchFocused(true)}
-              onKeyDown={handleSearchKeyDown}
-              style={{
-                width: '100%',
-                padding: '6px 28px 6px 30px',
-                background: 'rgba(255, 255, 255, 0.05)',
-                border: `1px solid ${isSearchFocused ? 'rgba(99, 102, 241, 0.6)' : 'rgba(255, 255, 255, 0.12)'}`,
-                borderRadius: '8px',
-                color: '#f8fafc',
-                fontSize: '12px',
-                outline: 'none',
-                boxSizing: 'border-box',
-                transition: 'all 0.15s ease'
-              }}
-            />
-            {searchTerm && (
-              <button
-                onClick={() => onSearchChange('')}
-                style={{
-                  position: 'absolute',
-                  right: '8px',
-                  background: 'none',
-                  border: 'none',
-                  color: '#94a3b8',
-                  fontSize: '14px',
-                  cursor: 'pointer',
-                  padding: 0
-                }}
-              >
-                ×
-              </button>
-            )}
-          </div>
+    <div className="rv-canvas-tools" role="toolbar" aria-label="Dependency map controls">
+      <div className="rv-canvas-title">
+        <GitFork size={15} />
+        <span>Dependency map</span>
+      </div>
+      <span className="rv-canvas-count">{nodes.length} files · {edges.length} imports</span>
 
-          {/* Grouped Search Dropdown */}
-          {isSearchFocused && searchTerm.trim() !== '' && (
-            <div style={{
-              position: 'absolute',
-              top: 'calc(100% + 6px)',
-              left: 0,
-              width: '340px',
-              maxHeight: '380px',
-              overflowY: 'auto',
-              background: 'rgba(15, 23, 42, 0.98)',
-              backdropFilter: 'blur(20px)',
-              border: '1px solid rgba(255, 255, 255, 0.12)',
-              borderRadius: '10px',
-              padding: '10px',
-              zIndex: 50,
-              boxShadow: '0 12px 32px rgba(0, 0, 0, 0.6)',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '8px'
-            }}>
-              <div style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '4px',
-                paddingBottom: '6px',
-                borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-              }}>
-                <div style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  fontSize: '11px',
-                  color: '#94a3b8',
-                  fontWeight: '600'
-                }}>
-                  <span>Matches ({searchResults.total})</span>
-                  <span style={{ fontSize: '10px', color: '#64748b' }}>↑↓ to navigate · ↵ to select</span>
-                </div>
-                {/* Compact category breakdown */}
-                {searchResults.total > 0 && (
-                  <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', fontSize: '9.5px', color: '#64748b' }}>
-                    {Object.entries(searchResults.grouped).map(([cat, items]) => {
-                      if (!items || items.length === 0) return null
-                      return (
-                        <span key={cat} style={{ background: 'rgba(255, 255, 255, 0.04)', padding: '1px 5px', borderRadius: '3px' }}>
-                          {cat}: {items.length}
-                        </span>
-                      )
-                    })}
-                  </div>
-                )}
-              </div>
+      <div className="rv-toolbar-spacer" />
 
-              {searchResults.total === 0 ? (
-                <div style={{ padding: '16px', textAlign: 'center', color: '#64748b', fontSize: '12px' }}>
-                  No architectural matches found for "{searchTerm}"
-                </div>
-              ) : (
-                searchResults.flat.slice(0, 20).map((item, idx) => {
-                  const isHighlighted = idx === highlightedIndex
-                  return (
-                    <div
-                      key={item.id}
-                      onClick={() => {
-                        onSelectNode(item.raw)
-                        setIsSearchFocused(false)
-                      }}
-                      style={{
-                        padding: '6px 8px',
-                        background: isHighlighted ? 'rgba(99, 102, 241, 0.2)' : 'rgba(255, 255, 255, 0.03)',
-                        border: `1px solid ${isHighlighted ? 'rgba(99, 102, 241, 0.6)' : 'rgba(255, 255, 255, 0.06)'}`,
-                        borderRadius: '6px',
-                        cursor: 'pointer',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: '2px',
-                        transition: 'all 0.12s ease'
-                      }}
-                      onMouseEnter={() => setHighlightedIndex(idx)}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                        <span style={{
-                          fontSize: '12px',
-                          fontWeight: '600',
-                          color: '#f8fafc',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                          whiteSpace: 'nowrap'
-                        }}>
-                          {item.label}
-                        </span>
-                        <span style={{
-                          fontSize: '9px',
-                          fontWeight: '700',
-                          textTransform: 'uppercase',
-                          padding: '1px 5px',
-                          borderRadius: '3px',
-                          background: 'rgba(255, 255, 255, 0.06)',
-                          color: '#94a3b8'
-                        }}>
-                          {item.category}
-                        </span>
-                      </div>
-                      <div style={{
-                        fontSize: '10px',
-                        color: '#94a3b8',
-                        fontFamily: 'monospace',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap'
-                      }}>
-                        {item.id}
-                      </div>
-                    </div>
-                  )
-                })
-              )}
-            </div>
-          )}
-        </div>
-
-        {/* Center: Quick Architecture Filters Dropdown / Pills */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-          {/* Type Select */}
-          <select
-            value={typeFilter}
-            onChange={e => onTypeFilterChange(e.target.value)}
-            style={{
-              padding: '4px 8px',
-              background: typeFilter !== 'all' ? 'rgba(99, 102, 241, 0.2)' : 'rgba(255, 255, 255, 0.05)',
-              border: `1px solid ${typeFilter !== 'all' ? 'rgba(99, 102, 241, 0.5)' : 'rgba(255, 255, 255, 0.1)'}`,
-              borderRadius: '6px',
-              color: typeFilter !== 'all' ? '#c7d2fe' : '#cbd5e1',
-              fontSize: '11px',
-              fontWeight: '600',
-              outline: 'none',
-              cursor: 'pointer'
-            }}
-          >
-            <option value="all">Type: All</option>
-            <option value="pages">Pages</option>
-            <option value="components">Components</option>
-            <option value="hooks">Hooks</option>
-            <option value="contexts">Contexts</option>
-            <option value="services">Services</option>
-            <option value="utils">Utils</option>
-          </select>
-
-          {/* Risk Select */}
-          <select
-            value={riskFilter}
-            onChange={e => onRiskFilterChange(e.target.value)}
-            style={{
-              padding: '4px 8px',
-              background: riskFilter !== 'all' ? 'rgba(245, 158, 11, 0.2)' : 'rgba(255, 255, 255, 0.05)',
-              border: `1px solid ${riskFilter !== 'all' ? 'rgba(245, 158, 11, 0.5)' : 'rgba(255, 255, 255, 0.1)'}`,
-              borderRadius: '6px',
-              color: riskFilter !== 'all' ? '#fde68a' : '#cbd5e1',
-              fontSize: '11px',
-              fontWeight: '600',
-              outline: 'none',
-              cursor: 'pointer'
-            }}
-          >
-            <option value="all">Risk: All</option>
-            <option value="high">High Risk</option>
-            <option value="medium">Medium Risk</option>
-            <option value="low">Low Risk</option>
-          </select>
-
-          {/* Issues Select */}
-          <select
-            value={issueFilter}
-            onChange={e => onIssueFilterChange(e.target.value)}
-            style={{
-              padding: '4px 8px',
-              background: issueFilter !== 'all' ? 'rgba(239, 68, 68, 0.2)' : 'rgba(255, 255, 255, 0.05)',
-              border: `1px solid ${issueFilter !== 'all' ? 'rgba(239, 68, 68, 0.5)' : 'rgba(255, 255, 255, 0.1)'}`,
-              borderRadius: '6px',
-              color: issueFilter !== 'all' ? '#fca5a5' : '#cbd5e1',
-              fontSize: '11px',
-              fontWeight: '600',
-              outline: 'none',
-              cursor: 'pointer'
-            }}
-          >
-            <option value="all">Issues: All</option>
-            <option value="cycles">Circular Dependencies</option>
-            <option value="unresolved">Unresolved Imports</option>
-            <option value="high_impact">High Impact / Central</option>
-          </select>
-
-          {activeFilterCount > 0 && (
-            <button
-              onClick={onClearFilters}
-              style={{
-                padding: '4px 8px',
-                background: 'rgba(255, 255, 255, 0.08)',
-                border: '1px solid rgba(255, 255, 255, 0.15)',
-                borderRadius: '6px',
-                color: '#f8fafc',
-                fontSize: '10.5px',
-                fontWeight: '600',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '4px'
-              }}
-            >
-              <span>Clear all</span>
-              <span>×</span>
-            </button>
-          )}
-        </div>
-
-        {/* Right Section: Health Pill + Issues + AI Review + Export */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-          {/* Architecture Health Pill */}
-          {healthData && healthData.score !== null && (
-            <button
-              onClick={() => setShowHealthModal(true)}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '4px 10px',
-                background: 'rgba(255, 255, 255, 0.05)',
-                border: `1px solid ${getHealthColor(healthData.score)}55`,
-                borderRadius: '6px',
-                cursor: 'pointer',
-                transition: 'all 0.15s ease'
-              }}
-              title="Click to view explainable Architecture Health breakdown"
-            >
-              <span style={{
-                width: '8px',
-                height: '8px',
-                borderRadius: '50%',
-                background: getHealthColor(healthData.score),
-                boxShadow: `0 0 8px ${getHealthColor(healthData.score)}`
-              }} />
-              <span style={{ fontSize: '11px', fontWeight: '700', color: '#f8fafc' }}>
-                Health: {healthData.score}
-              </span>
-              <span style={{
-                fontSize: '10px',
-                fontWeight: '800',
-                color: getHealthColor(healthData.score),
-                background: `${getHealthColor(healthData.score)}22`,
-                padding: '1px 5px',
-                borderRadius: '4px'
-              }}>
-                {healthData.grade}
-              </span>
-            </button>
-          )}
-
-          {/* Smart Issues Toggle */}
-          <button
-            onClick={onToggleIssuesPanel}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '4px 10px',
-              background: issuesPanelOpen ? 'rgba(245, 158, 11, 0.25)' : 'rgba(255, 255, 255, 0.05)',
-              border: `1px solid ${issuesPanelOpen ? 'rgba(245, 158, 11, 0.5)' : 'rgba(255, 255, 255, 0.1)'}`,
-              borderRadius: '6px',
-              color: issuesPanelOpen ? '#fde047' : '#cbd5e1',
-              fontSize: '11.5px',
-              fontWeight: '600',
-              cursor: 'pointer'
-            }}
-          >
-            <span>⚠️ Issues</span>
-            {issuesCount.total > 0 && (
-              <span style={{
-                padding: '1px 6px',
-                borderRadius: '999px',
-                fontSize: '10px',
-                fontWeight: '700',
-                background: issuesCount.critical > 0 ? 'rgba(239, 68, 68, 0.3)' : 'rgba(245, 158, 11, 0.3)',
-                color: issuesCount.critical > 0 ? '#fca5a5' : '#fde68a',
-                border: `1px solid ${issuesCount.critical > 0 ? 'rgba(239, 68, 68, 0.6)' : 'rgba(245, 158, 11, 0.6)'}`
-              }}>
-                {issuesCount.total}
-              </span>
-            )}
-          </button>
-
-          {/* AI Review */}
-          <button
-            onClick={onOpenReview}
-            data-testid="ai-review-button"
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '5px',
-              padding: '4px 12px',
-              background: 'linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #db2777 100%)',
-              border: '1px solid rgba(255, 255, 255, 0.25)',
-              borderRadius: '6px',
-              color: '#ffffff',
-              fontSize: '11.5px',
-              fontWeight: '700',
-              cursor: 'pointer',
-              boxShadow: '0 0 12px rgba(99, 102, 241, 0.35)'
-            }}
-          >
-            <span>✦</span> AI Review
-          </button>
-
-          {/* Export Segmented Control */}
-          <div style={{
-            display: 'flex',
-            alignItems: 'center',
-            background: 'rgba(255, 255, 255, 0.04)',
-            border: '1px solid rgba(255, 255, 255, 0.08)',
-            borderRadius: '6px',
-            padding: '2px',
-            gap: '2px'
-          }}>
-            <span style={{ color: '#64748b', fontSize: '10px', padding: '0 6px', fontWeight: '700', textTransform: 'uppercase' }}>
-              Export
-            </span>
-            {['PNG', 'SVG', 'JSON'].map((fmt) => (
-              <button
-                key={fmt}
-                type="button"
-                onClick={() => onExport?.(fmt)}
-                style={{
-                  padding: '2px 8px',
-                  background: 'transparent',
-                  border: 'none',
-                  borderRadius: '4px',
-                  color: '#94a3b8',
-                  cursor: 'pointer',
-                  fontSize: '11px',
-                  fontWeight: '600'
-                }}
-              >
-                {fmt}
-              </button>
-            ))}
-          </div>
-        </div>
+      {/* Quick Approved Map Filter Pills: All | Issues | Cycles */}
+      <div className="rv-canvas-filter-group" role="group" aria-label="Quick node filters">
+        <button
+          type="button"
+          className={issueFilter === 'all' && riskFilter === 'all' && !issuesPanelOpen ? 'is-active' : ''}
+          onClick={() => { onClearFilters?.(); if (issuesPanelOpen) onToggleIssuesPanel?.() }}
+        >
+          All
+        </button>
+        <button
+          type="button"
+          className={issuesPanelOpen || riskFilter !== 'all' ? 'is-active' : ''}
+          onClick={onToggleIssuesPanel}
+          aria-pressed={issuesPanelOpen}
+        >
+          Issues{issuesCount.total > 0 ? ` (${issuesCount.total})` : ''}
+        </button>
+        <button
+          type="button"
+          className={issueFilter === 'cycles' ? 'is-active' : ''}
+          onClick={() => onIssueFilterChange?.(issueFilter === 'cycles' ? 'all' : 'cycles')}
+          aria-pressed={issueFilter === 'cycles'}
+        >
+          Cycles
+        </button>
       </div>
 
-      {/* Filter Status Sub-bar when filters or search are active */}
-      {(activeFilterCount > 0 || searchTerm) && (
-        <div style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px',
-          fontSize: '11px',
-          color: '#94a3b8',
-          paddingTop: '4px',
-          borderTop: '1px solid rgba(255, 255, 255, 0.05)',
-          flexWrap: 'wrap'
-        }}>
-          <span style={{ fontWeight: 600, color: '#e2e8f0' }}>
-            Filters ({activeFilterCount}):
-          </span>
-          <span>Showing <strong>{totalFilteredCount}</strong> / {nodes.length} nodes</span>
+      <span className="rv-small-sep" />
 
-          {typeFilter !== 'all' && (
-            <button
-              onClick={() => onTypeFilterChange('all')}
-              style={{
-                background: 'rgba(99, 102, 241, 0.15)',
-                border: '1px solid rgba(99, 102, 241, 0.35)',
-                borderRadius: '4px',
-                padding: '2px 8px',
-                color: '#c7d2fe',
-                fontSize: '11px',
-                fontWeight: 600,
-                cursor: 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '4px'
-              }}
-              title="Click to remove Type filter"
-            >
-              <span>Type: {typeFilter}</span>
-              <span style={{ fontSize: '12px', opacity: 0.8 }}>×</span>
-            </button>
-          )}
-
-          {riskFilter !== 'all' && (
-            <button
-              onClick={() => onRiskFilterChange('all')}
-              style={{
-                background: 'rgba(245, 158, 11, 0.15)',
-                border: '1px solid rgba(245, 158, 11, 0.35)',
-                borderRadius: '4px',
-                padding: '2px 8px',
-                color: '#fde68a',
-                fontSize: '11px',
-                fontWeight: 600,
-                cursor: 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '4px'
-              }}
-              title="Click to remove Risk filter"
-            >
-              <span>Risk: {riskFilter}</span>
-              <span style={{ fontSize: '12px', opacity: 0.8 }}>×</span>
-            </button>
-          )}
-
-          {issueFilter !== 'all' && (
-            <button
-              onClick={() => onIssueFilterChange('all')}
-              style={{
-                background: 'rgba(239, 68, 68, 0.15)',
-                border: '1px solid rgba(239, 68, 68, 0.35)',
-                borderRadius: '4px',
-                padding: '2px 8px',
-                color: '#fca5a5',
-                fontSize: '11px',
-                fontWeight: 600,
-                cursor: 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '4px'
-              }}
-              title="Click to remove Issue filter"
-            >
-              <span>Issue: {issueFilter}</span>
-              <span style={{ fontSize: '12px', opacity: 0.8 }}>×</span>
-            </button>
-          )}
-
-          {searchTerm && (
-            <button
-              onClick={() => onSearchChange('')}
-              style={{
-                background: 'rgba(255, 255, 255, 0.08)',
-                border: '1px solid rgba(255, 255, 255, 0.15)',
-                borderRadius: '4px',
-                padding: '2px 8px',
-                color: '#f8fafc',
-                fontSize: '11px',
-                fontWeight: 600,
-                cursor: 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '4px'
-              }}
-              title="Click to clear search query"
-            >
-              <span>Query: "{searchTerm}"</span>
-              <span style={{ fontSize: '12px', opacity: 0.8 }}>×</span>
-            </button>
-          )}
-
-          <button
-            onClick={onClearFilters}
-            style={{
-              padding: '2px 8px',
-              background: 'rgba(255, 255, 255, 0.06)',
-              border: '1px solid rgba(255, 255, 255, 0.12)',
-              borderRadius: '4px',
-              color: '#94a3b8',
-              fontSize: '10.5px',
-              fontWeight: 600,
-              cursor: 'pointer',
-              marginLeft: 'auto'
-            }}
-          >
-            Clear all
-          </button>
-        </div>
-      )}
-
-      {/* ── Architecture Health Explainability Modal ── */}
-      {/* Rendered through a portal: the toolbar sits inside a backdrop-filter
-          container, which turns it into the containing block for fixed-position
-          descendants and would clip the modal behind the header. */}
-      {showHealthModal && healthData && createPortal(
-        <div style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          background: 'rgba(0, 0, 0, 0.75)',
-          backdropFilter: 'blur(8px)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          zIndex: 1000,
-          padding: '20px'
-        }}>
-          <div style={{
-            maxWidth: '540px',
-            width: '100%',
-            maxHeight: '90vh',
-            overflowY: 'auto',
-            background: 'rgba(15, 23, 42, 0.98)',
-            border: '1px solid rgba(255, 255, 255, 0.12)',
-            borderRadius: '16px',
-            padding: '24px',
-            boxShadow: '0 24px 60px rgba(0, 0, 0, 0.7)',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '16px'
-          }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ fontSize: '18px' }}>🩺</span>
-                <h3 style={{ fontSize: '16px', fontWeight: '700', color: '#f8fafc', margin: 0 }}>
-                  Architecture Health
-                </h3>
-              </div>
-              <button
-                onClick={() => setShowHealthModal(false)}
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  color: '#94a3b8',
-                  fontSize: '20px',
-                  cursor: 'pointer'
-                }}
-              >
-                ×
-              </button>
-            </div>
-
-            {/* Overall Score with Explainable Penalties */}
-            <div style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              padding: '16px',
-              background: 'rgba(255, 255, 255, 0.03)',
-              borderRadius: '10px',
-              border: `1px solid ${getHealthColor(healthData.score)}44`
-            }}>
-              <div>
-                <div style={{ fontSize: '12px', color: '#94a3b8', marginBottom: '2px' }}>
-                  Architecture Health Score
-                </div>
-                <div style={{ fontSize: '12px', color: '#cbd5e1' }}>
-                  Base: <strong>100</strong> · Penalties: <strong style={{ color: healthData.totalPenalty > 0 ? '#ef4444' : '#10b981' }}>-{healthData.totalPenalty || 0}</strong>
-                </div>
-              </div>
-              <div style={{ textAlign: 'right' }}>
-                <div style={{ fontSize: '28px', fontWeight: '800', color: getHealthColor(healthData.score) }}>
-                  {healthData.score} <span style={{ fontSize: '16px', color: '#64748b' }}>/ 100</span>
-                </div>
-                <div style={{ fontSize: '12px', fontWeight: '700', color: getHealthColor(healthData.score) }}>
-                  Grade: {healthData.grade}
-                </div>
-              </div>
-            </div>
-
-            {/* Summary bullets (Why the score exists) */}
-            {healthData.summary && healthData.summary.length > 0 && (
-              <div style={{
-                background: 'rgba(255, 255, 255, 0.02)',
-                border: '1px solid rgba(255, 255, 255, 0.06)',
-                borderRadius: '8px',
-                padding: '12px',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '6px'
-              }}>
-                <div style={{ fontSize: '11px', fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase' }}>
-                  Why this score exists:
-                </div>
-                {healthData.summary.map((line, idx) => (
-                  <div key={idx} style={{
-                    fontSize: '11.5px',
-                    color: line.startsWith('✓') ? '#86efac' : '#fde047',
-                    fontWeight: 500,
-                  }}>
-                    {line}
-                  </div>
-                ))}
-              </div>
+      {/* Expandable Node Search (prevents duplicate stacked search bars) */}
+      <div className={`rv-toolbar-search-wrap ${searchOpen || searchTerm ? 'is-open' : ''}`} ref={searchRef}>
+        {searchOpen || searchTerm ? (
+          <div className="rv-toolbar-search">
+            <Search size={13} />
+            <input
+              type="text"
+              autoFocus
+              value={searchTerm}
+              onChange={e => onSearchChange(e.target.value)}
+              onKeyDown={onKeyDown}
+              placeholder="Search nodes..."
+              aria-label="Search architecture nodes"
+            />
+            {searchTerm && (
+              <button type="button" className="rv-toolbar-search-clear" onClick={() => onSearchChange('')} aria-label="Clear search">×</button>
             )}
+          </div>
+        ) : (
+          <button
+            type="button"
+            className="rv-toolbar-button"
+            onClick={() => setSearchOpen(true)}
+            aria-label="Search architecture nodes"
+            title="Search architecture nodes"
+          >
+            <Search size={13} />
+          </button>
+        )}
 
-            {/* Contributing Signals Breakdown with Penalty Points */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              <div style={{ fontSize: '11.5px', fontWeight: '700', color: '#cbd5e1', textTransform: 'uppercase' }}>
-                Contributing Signals Breakdown
+        {searchOpen && searchTerm.trim() && (
+          <div className="rv-search-popover">
+            <div className="rv-search-summary">
+              <span>{results.total} matches</span>
+              <span>↑↓ navigate · ↵ select</span>
+            </div>
+            {results.total === 0 ? (
+              <div className="rv-muted">No matches for "{searchTerm}"</div>
+            ) : results.flat.slice(0, 20).map((item, index) => (
+              <div
+                key={item.id}
+                className={`rv-search-result ${index === highlighted ? 'is-highlighted' : ''}`}
+                onMouseEnter={() => setHighlighted(index)}
+                onClick={() => { onSelectNode(item.raw); setSearchOpen(false) }}
+              >
+                <div className="rv-search-result-label">{item.label}</div>
+                <div className="rv-search-result-path">{item.id} · {item.category}</div>
               </div>
-              {healthData.breakdown.map((item) => (
-                <div
-                  key={item.id}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: '8px 12px',
-                    background: 'rgba(255, 255, 255, 0.02)',
-                    border: '1px solid rgba(255, 255, 255, 0.06)',
-                    borderRadius: '8px'
-                  }}
-                >
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="rv-toolbar-menu-wrap" ref={menuRef}>
+        <button
+          type="button"
+          className={`rv-toolbar-button ${extraFilters ? 'is-active' : ''}`}
+          aria-expanded={menu === 'filters'}
+          onClick={() => setMenu(menu === 'filters' ? null : 'filters')}
+        >
+          Filters{extraFilters ? ` (${extraFilters})` : ''}
+        </button>
+        <button
+          type="button"
+          className="rv-toolbar-button"
+          aria-expanded={menu === 'export'}
+          onClick={() => setMenu(menu === 'export' ? null : 'export')}
+        >
+          Export
+        </button>
+        {menu === 'filters' && (
+          <div className="rv-toolbar-menu" role="group" aria-label="Architecture filters">
+            <label className="rv-toolbar-menu-row">
+              <span>Type</span>
+              <select className="rv-toolbar-select" value={typeFilter} onChange={e => onTypeFilterChange(e.target.value)} aria-label="Filter by type">
+                <option value="all">All types</option>
+                <option value="pages">Pages</option>
+                <option value="components">Components</option>
+                <option value="hooks">Hooks</option>
+                <option value="contexts">Contexts</option>
+                <option value="services">Services</option>
+                <option value="utils">Utils</option>
+              </select>
+            </label>
+            <label className="rv-toolbar-menu-row">
+              <span>Risk</span>
+              <select className="rv-toolbar-select" value={riskFilter} onChange={e => onRiskFilterChange(e.target.value)} aria-label="Filter by risk">
+                <option value="all">All risk</option>
+                <option value="high">High risk</option>
+                <option value="medium">Medium risk</option>
+                <option value="low">Low risk</option>
+              </select>
+            </label>
+            <label className="rv-toolbar-menu-row">
+              <span>Issues</span>
+              <select className="rv-toolbar-select" value={issueFilter} onChange={e => onIssueFilterChange(e.target.value)} aria-label="Filter by issue">
+                <option value="all">All issues</option>
+                <option value="cycles">Circular imports</option>
+                <option value="unresolved">Unresolved</option>
+                <option value="high_impact">High impact</option>
+              </select>
+            </label>
+            <button type="button" className="rv-toolbar-menu-action" onClick={() => { onClearFilters?.(); setMenu(null) }}>Clear filters</button>
+          </div>
+        )}
+        {menu === 'export' && (
+          <div className="rv-toolbar-menu" role="group" aria-label="Export format">
+            {['PNG', 'SVG', 'JSON'].map(fmt => (
+              <button key={fmt} type="button" className="rv-toolbar-menu-action" onClick={() => { onExport?.(fmt); setMenu(null) }}>Export {fmt}</button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <button
+        type="button"
+        className={`rv-toolbar-button ${showImpact ? 'is-active' : ''}`}
+        onClick={onToggleImpact}
+        aria-pressed={showImpact}
+      >
+        Impact
+      </button>
+
+      <button type="button" className="rv-toolbar-button" onClick={onOpenReview} data-testid="ai-review-button">
+        AI review
+      </button>
+
+      {
+    health.score !== null && (
+      <button
+        type="button"
+        className="rv-toolbar-health"
+        onClick={() => setShowHealth(true)}
+        title="Architecture health breakdown"
+      >
+        <span className="rv-toolbar-health-dot" style={{ background: getHealthColor(health.score) }} />
+        <span className="rv-toolbar-health-text">{health.score}/100</span>
+      </button>
+    )
+  }
+
+  {
+    (extraFilters > 0 || searchTerm) && (
+      <div className="rv-toolbar-status" title="Active architecture filters">
+        <span>{totalFilteredCount}/{nodes.length}</span>
+        <button type="button" onClick={onClearFilters}>Reset</button>
+      </div>
+    )
+  }
+
+  <button
+    type="button"
+    className="rv-icon-btn"
+    onClick={onRestoreGraph}
+    title="Restore view"
+    aria-label="Restore view"
+  >
+    <History size={14} />
+  </button>
+
+  {
+    showHealth && health.score !== null && createPortal(
+      <div className="rv-modal-backdrop" onClick={() => setShowHealth(false)}>
+        <div className="rv-health-modal" onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Architecture health breakdown">
+          <div className="rv-modal-head">
+            <h3>Architecture health</h3>
+            <button type="button" className="rv-icon-button" onClick={() => setShowHealth(false)} aria-label="Close">×</button>
+          </div>
+          <div className="rv-health-score">
+            <div>
+              <div className="rv-muted">Base 100 · penalties -{health.totalPenalty || 0}</div>
+              <div style={{ fontSize: 26, fontWeight: 700, color: getHealthColor(health.score) }}>
+                {health.grade} ({health.score}/100)
+              </div>
+            </div>
+          </div>
+          {health.breakdown?.length > 0 && (
+            <div className="rv-health-breakdown">
+              {health.breakdown.map(item => (
+                <div key={item.id} className="rv-health-item">
                   <div>
-                    <div style={{ fontSize: '12px', fontWeight: '600', color: '#f1f5f9' }}>
-                      {item.label}: <span style={{ color: '#38bdf8', fontFamily: 'monospace' }}>{item.value}</span>
-                      {item.penalty > 0 && (
-                        <span style={{ fontSize: '10.5px', color: '#ef4444', fontWeight: 700, marginLeft: '6px' }}>
-                          (-{item.penalty} pts)
-                        </span>
-                      )}
-                    </div>
-                    <div style={{ fontSize: '10.5px', color: '#94a3b8' }}>
-                      {item.explanation || item.detail}
-                    </div>
+                    <strong>{item.label}</strong>
+                    <div className="rv-muted">{item.detail}</div>
                   </div>
-                  <div>
-                    <span style={{
-                      fontSize: '11px',
-                      fontWeight: '700',
-                      padding: '2px 8px',
-                      borderRadius: '4px',
-                      background: item.status === 'good' ? 'rgba(16, 185, 129, 0.15)' : item.status === 'warn' ? 'rgba(245, 158, 11, 0.15)' : 'rgba(239, 68, 68, 0.15)',
-                      color: item.status === 'good' ? '#10b981' : item.status === 'warn' ? '#f59e0b' : '#ef4444',
-                      border: `1px solid ${item.status === 'good' ? 'rgba(16, 185, 129, 0.3)' : item.status === 'warn' ? 'rgba(245, 158, 11, 0.3)' : 'rgba(239, 68, 68, 0.3)'}`
-                    }}>
-                      {item.status.toUpperCase()}
-                    </span>
-                  </div>
+                  <span className="rv-health-status" data-status={item.status}>{item.status}</span>
                 </div>
               ))}
             </div>
-
-            <button
-              onClick={() => setShowHealthModal(false)}
-              style={{
-                padding: '10px',
-                background: 'rgba(255, 255, 255, 0.08)',
-                border: '1px solid rgba(255, 255, 255, 0.15)',
-                borderRadius: '8px',
-                color: '#f8fafc',
-                fontSize: '12.5px',
-                fontWeight: '600',
-                cursor: 'pointer',
-                marginTop: '8px'
-              }}
-            >
-              Close
-            </button>
-          </div>
-        </div>,
-        document.body
-      )}
-    </div>
+          )}
+        </div>
+      </div>,
+      document.body
+    )
+  }
+    </div >
   )
 }

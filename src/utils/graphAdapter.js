@@ -1,6 +1,7 @@
 import dagre from 'dagre'
 import { isCyclicEdge } from './cycleDetector.js'
 import { getNodeType, isEntryPoint } from './nodeTypeClassifier.js'
+import { assignDisplayLabels } from './folderGraph.js'
 
 const NODE_WIDTH = 200
 const NODE_HEIGHT = 70
@@ -106,6 +107,10 @@ function adaptApiEdge(edge, cyclicEdges) {
 
 export function adaptAnalysisToGraph(analysis, direction = 'TB') {
   const nodes = analysis.nodes.map((node) => adaptApiNode(node, analysis.depMap))
+  const displayLabels = assignDisplayLabels(nodes)
+  nodes.forEach((node) => {
+    node.data.displayLabel = displayLabels.get(node.id) || node.data.label
+  })
   const edges = analysis.edges.map((edge) => adaptApiEdge(edge, analysis.cyclicEdges))
 
   return getLayoutedElements(nodes, edges, direction)

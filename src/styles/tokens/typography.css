@@ -1,0 +1,41 @@
+:root {
+  /* ── Font Families ── */
+  --font-sans: Inter, 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
+
+  /* ── Type Scale ── */
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 14px;
+  --text-md: 15px;
+  --text-lg: 16px;
+  --text-xl: 18px;
+  --text-2xl: 20px;
+
+  /* ── Semantic Typography ── */
+  --font-size-body: var(--text-base);
+  --font-size-chat: var(--text-md);
+  --font-size-heading: var(--text-lg);
+  --font-size-nav: var(--text-sm);
+  --font-size-control: var(--text-sm);
+  --font-size-label: var(--text-xs);
+  --font-size-graph: var(--text-sm);
+  --font-size-code: var(--text-xs);
+
+  /* ── Weights ── */
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* ── Line Heights ── */
+  --leading-tight: 1.25;
+  --leading-snug: 1.4;
+  --leading-normal: 1.55;
+  --leading-relaxed: 1.65;
+
+  /* ── Letter Spacing ── */
+  --tracking-tight: -0.02em;
+  --tracking-normal: 0;
+  --tracking-wide: 0.04em;
+}

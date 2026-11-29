@@ -8,7 +8,7 @@ export const DEMO_PROJECT_SUMMARY = {
   name: 'ShopApp Demo',
   description: 'E-commerce React demo with shared state and multi-page flow',
   entryPoint: 'src/main.jsx',
-  totalFiles: 15,
+  totalFiles: 16,
   totalComponents: 6,
   totalPages: 4,
   totalHooks: 3,
@@ -292,7 +292,7 @@ export const DEMO_EDGES = [
 export const DEMO_ISSUES = []
 
 export const DEMO_STATS = {
-  totalFiles: 15,
+  totalFiles: 16,
   totalComponents: 6,
   totalPages: 4,
   totalHooks: 3,

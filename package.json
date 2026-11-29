@@ -18,10 +18,18 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "cli": "node scripts/reactviz.mjs",
+    "migrate:status": "node scripts/reactviz-migrate.mjs status",
+    "migrate:up": "node scripts/reactviz-migrate.mjs up",
+    "db:backup": "node scripts/reactviz-migrate.mjs backup",
+    "db:restore": "node scripts/reactviz-migrate.mjs restore",
+    "owner:list-legacy": "node scripts/reactviz-owner.mjs list-legacy",
+    "owner:assign": "node scripts/reactviz-owner.mjs assign",
+    "eval:ai": "node scripts/run-ai-evaluation.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
     "@babel/parser": "^7.29.7",
+    "@workos-inc/node": "^12.4.0",
     "@xyflow/react": "^12.10.1",
     "better-sqlite3": "^12.11.1",
     "cors": "^2.8.5",
@@ -29,10 +37,11 @@
     "express": "^5.2.1",
     "express-rate-limit": "^8.5.2",
     "helmet": "^8.2.0",
+    "lucide-react": "^0.468.0",
     "motion": "^14.0.0",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
-    "uuid": "^9.0.0"
+    "uuid": "^11.1.1"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.4",
@@ -48,12 +57,11 @@
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.5.2",
     "globals": "^17.4.0",
-    "happy-dom": "^15.11.0",
+    "happy-dom": "^21.0.4",
     "jsdom": "^25.0.0",
     "postcss": "^8.5.8",
-    "shadcn": "^4.21.1",
     "tailwindcss": "^4.2.1",
     "vite": "^8.0.0",
-    "vitest": "^2.1.9"
+    "vitest": "^5.1.2"
   }
 }

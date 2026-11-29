@@ -52,8 +52,8 @@ export default function RunHistoryList({
             key={item}
             style={{
               padding: '14px 16px',
-              borderBottom: item !== 3 ? '1px solid rgba(30, 41, 59, 0.7)' : 'none',
-              background: 'rgba(15, 23, 42, 0.35)'
+              borderBottom: item !== 3 ? '1px solid var(--border-default)' : 'none',
+              background: 'var(--bg-surface)'
             }}
           >
             <div
@@ -61,7 +61,7 @@ export default function RunHistoryList({
                 height: '12px',
                 width: '42%',
                 borderRadius: '6px',
-                background: 'rgba(100, 116, 139, 0.22)',
+                background: 'var(--bg-hover)',
                 marginBottom: '10px'
               }}
             />
@@ -70,7 +70,7 @@ export default function RunHistoryList({
                 height: '10px',
                 width: '60%',
                 borderRadius: '6px',
-                background: 'rgba(100, 116, 139, 0.14)'
+                background: 'var(--bg-hover)'
               }}
             />
           </div>
@@ -87,15 +87,15 @@ export default function RunHistoryList({
           margin: '14px',
           padding: '18px',
           borderRadius: '12px',
-          border: '1px solid rgba(239, 68, 68, 0.2)',
-          background: 'rgba(127, 29, 29, 0.14)'
+          border: '1px solid var(--border-light)',
+          background: 'var(--bg-surface)'
         }}
       >
         <div
           style={{
             fontSize: '14px',
             fontWeight: 700,
-            color: '#f8fafc',
+            color: 'var(--text-primary)',
             marginBottom: '6px'
           }}
         >
@@ -105,7 +105,7 @@ export default function RunHistoryList({
           style={{
             fontSize: '12px',
             lineHeight: 1.6,
-            color: '#fca5a5',
+            color: 'var(--status-error)',
             marginBottom: '12px'
           }}
         >
@@ -117,9 +117,9 @@ export default function RunHistoryList({
           style={{
             padding: '8px 12px',
             borderRadius: '8px',
-            border: '1px solid rgba(248, 113, 113, 0.28)',
-            background: 'rgba(239, 68, 68, 0.08)',
-            color: '#fecaca',
+            border: '1px solid var(--border-light)',
+            background: 'var(--bg-hover)',
+            color: 'var(--status-error)',
             fontSize: '12px',
             fontWeight: 600,
             cursor: 'pointer'
@@ -139,8 +139,8 @@ export default function RunHistoryList({
           margin: '14px',
           padding: '28px 18px',
           borderRadius: '12px',
-          border: '1px dashed rgba(71, 85, 105, 0.4)',
-          background: 'rgba(15, 23, 42, 0.28)',
+          border: '1px dashed var(--border-light)',
+          background: 'var(--bg-surface)',
           textAlign: 'center'
         }}
       >
@@ -149,7 +149,7 @@ export default function RunHistoryList({
           style={{
             fontSize: '14px',
             fontWeight: 700,
-            color: '#e2e8f0',
+            color: 'var(--text-primary)',
             marginBottom: '6px'
           }}
         >
@@ -158,7 +158,7 @@ export default function RunHistoryList({
         <div
           style={{
             fontSize: '12px',
-            color: '#94a3b8',
+            color: 'var(--text-secondary)',
             lineHeight: 1.6,
             maxWidth: '240px',
             margin: '0 auto'
@@ -185,12 +185,10 @@ export default function RunHistoryList({
               width: '100%',
               textAlign: 'left',
               padding: '14px 16px',
-              background: isSelected
-                ? 'linear-gradient(180deg, rgba(99,102,241,0.16) 0%, rgba(79,70,229,0.08) 100%)'
-                : 'rgba(2, 6, 23, 0.16)',
+              background: isSelected ? 'var(--primary-muted)' : 'var(--bg-surface)',
               border: 'none',
               borderBottom:
-                index !== runs.length - 1 ? '1px solid rgba(30, 41, 59, 0.7)' : 'none',
+                index !== runs.length - 1 ? '1px solid var(--border-default)' : 'none',
               cursor: 'pointer',
               transition: 'all 150ms ease'
             }}
@@ -208,7 +206,7 @@ export default function RunHistoryList({
                   style={{
                     fontSize: '13px',
                     fontWeight: 700,
-                    color: isSelected ? '#f5f3ff' : '#e2e8f0',
+                    color: isSelected ? 'var(--accent-default)' : 'var(--text-primary)',
                     marginBottom: '6px'
                   }}
                 >
@@ -229,9 +227,9 @@ export default function RunHistoryList({
                       fontSize: '11px',
                       padding: '4px 8px',
                       borderRadius: '999px',
-                      background: 'rgba(15, 23, 42, 0.55)',
-                      border: '1px solid rgba(71, 85, 105, 0.35)',
-                      color: '#cbd5e1'
+                      background: 'var(--bg-hover)',
+                      border: '1px solid var(--border-default)',
+                      color: 'var(--text-secondary)'
                     }}
                   >
                     {totalFiles} files
@@ -242,9 +240,9 @@ export default function RunHistoryList({
                       fontSize: '11px',
                       padding: '4px 8px',
                       borderRadius: '999px',
-                      background: 'rgba(15, 23, 42, 0.55)',
-                      border: '1px solid rgba(71, 85, 105, 0.35)',
-                      color: '#cbd5e1'
+                      background: 'var(--bg-hover)',
+                      border: '1px solid var(--border-default)',
+                      color: 'var(--text-secondary)'
                     }}
                   >
                     {totalComponents} comps
@@ -254,7 +252,7 @@ export default function RunHistoryList({
                 <div
                   style={{
                     fontSize: '12px',
-                    color: isSelected ? '#c4b5fd' : '#94a3b8',
+                    color: isSelected ? 'var(--accent-default)' : 'var(--text-secondary)',
                     fontWeight: 600
                   }}
                 >
@@ -267,7 +265,7 @@ export default function RunHistoryList({
                   flexShrink: 0,
                   marginTop: '2px',
                   fontSize: '16px',
-                  color: isSelected ? '#a78bfa' : '#475569'
+                  color: isSelected ? 'var(--accent-default)' : 'var(--text-muted)'
                 }}
               >
                 {isSelected ? '✓' : '→'}

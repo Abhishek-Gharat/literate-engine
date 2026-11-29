@@ -1,5 +1,6 @@
 @import "tailwindcss";
-@import "./styles/colors.css";
+@import "./styles/index.css";
+@import "./components/ui/ui.css";
 
 * {
   margin: 0;
@@ -34,103 +35,89 @@
 }
 
 body {
-  background-color: var(--bg-main);
-  background-image: 
-    radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.12) 0px, transparent 50%),
-    radial-gradient(at 100% 0%, rgba(168, 85, 247, 0.10) 0px, transparent 50%),
-    radial-gradient(at 50% 100%, rgba(56, 189, 248, 0.08) 0px, transparent 50%);
-  background-attachment: fixed;
-  color: var(--text-primary);
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: var(--color-bg-app);
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-body);
+  line-height: var(--leading-normal);
   overflow: hidden;
   -webkit-font-smoothing: antialiased;
 }
 
-/* ── Modern Glassmorphism & Panels ── */
-.glass {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
-.glass-heavy {
-  background: var(--glass-bg-heavy);
-  border: 1px solid var(--glass-border-heavy);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
+/* ── Studio Flat Panel Surfaces (no blur/glow) ── */
+.glass,
+.glass-heavy,
+.glass-panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
 }
 
 .glass-panel {
-  background: rgba(13, 16, 25, 0.82);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 4px 16px rgba(32, 41, 50, 0.06);
 }
 
 .glass-card {
-  background: rgba(20, 25, 38, 0.70);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  background: var(--bg-card);
+  border: 1px solid var(--border-default);
+  transition: border-color 0.16s ease;
 }
 
 .glass-card:hover {
-  border-color: rgba(255, 255, 255, 0.18);
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5), 0 0 20px rgba(99, 102, 241, 0.15);
-  transform: translateY(-2px);
+  border-color: var(--border-medium);
 }
 
-/* ── AI Shimmer Pill ── */
+/* ── Accent pill ── */
 .shimmer-ai {
-  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 35%, #ec4899 70%, #6366f1 100%);
-  background-size: 250% auto;
-  animation: shimmer 5s ease infinite;
+  background: var(--accent-default);
 }
 
-/* ── React Flow Custom Theme ── */
+/* ── React Flow Custom Theme (High-contrast Studio canvas & crisp dot grid) ── */
 .react-flow__background {
-  background: transparent !important;
+  background: var(--color-surface-canvas) !important;
 }
 
 .react-flow__background-pattern line,
 .react-flow__background-pattern circle {
-  stroke: rgba(255, 255, 255, 0.06) !important;
-  fill: rgba(255, 255, 255, 0.06) !important;
+  stroke: var(--color-graph-dot) !important;
+  fill: var(--color-graph-dot) !important;
 }
 
 .react-flow__controls {
-  background: rgba(15, 19, 30, 0.85) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  border-radius: 10px !important;
-  backdrop-filter: blur(16px) !important;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5) !important;
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border-default) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 1px 2px rgba(27, 32, 40, 0.06) !important;
   overflow: hidden;
 }
 
 .react-flow__controls button {
   background: transparent !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-bottom: 1px solid var(--border-muted) !important;
   color: var(--text-secondary) !important;
   fill: var(--text-secondary) !important;
-  transition: all 0.15s ease;
+  transition: background 0.15s ease;
 }
 
 .react-flow__controls button:hover {
-  background: rgba(255, 255, 255, 0.1) !important;
-  color: #ffffff !important;
-  fill: #ffffff !important;
+  background: var(--bg-hover) !important;
+  color: var(--text-primary) !important;
+  fill: var(--text-primary) !important;
 }
 
 .react-flow__minimap {
-  background: rgba(13, 16, 25, 0.88) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  border-radius: 12px !important;
-  backdrop-filter: blur(20px) !important;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6) !important;
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border-default) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 1px 2px rgba(27, 32, 40, 0.06) !important;
   overflow: hidden;
 }
 
@@ -139,21 +126,23 @@ body {
 }
 
 /* ── React Flow Edges ── */
+.react-flow__edges {
+  z-index: 2 !important;
+}
+
 .react-flow__edge-path {
-  stroke-width: 1.5;
+  stroke-width: 1.8;
   transition: stroke 0.25s ease, stroke-width 0.25s ease, filter 0.25s ease;
 }
 
 .react-flow__edge:hover .react-flow__edge-path {
-  stroke: #818cf8 !important;
+  stroke: var(--accent-default) !important;
   stroke-width: 2.5px !important;
-  filter: drop-shadow(0 0 8px rgba(129, 140, 248, 0.7));
 }
 
 .react-flow__edge.selected .react-flow__edge-path {
-  stroke: #38bdf8 !important;
+  stroke: var(--status-info) !important;
   stroke-width: 2.5px !important;
-  filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.8));
 }
 
 /* ── Custom Sleek Scrollbar ── */
@@ -167,10 +156,10 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.15);
+  background: rgba(27, 32, 40, 0.18);
   border-radius: 6px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.30);
+  background: rgba(27, 32, 40, 0.30);
 }

@@ -128,7 +128,7 @@ export function ImportList({ title, items, borderColor, textColor, onItemClick }
         alignItems: 'center'
       }}>
         <span>{title}</span>
-        <span style={{ fontSize: '10px', background: 'rgba(255,255,255,0.08)', padding: '1px 6px', borderRadius: '4px', color: COLORS.text.muted }}>
+        <span style={{ fontSize: '10px', background: 'var(--bg-hover)', padding: '1px 6px', borderRadius: '4px', color: COLORS.text.muted }}>
           {items.length}
         </span>
       </div>
@@ -152,7 +152,7 @@ export function ImportList({ title, items, borderColor, textColor, onItemClick }
               transition: 'background 0.15s ease'
             }}
             onMouseEnter={e => {
-              if (onItemClick) e.currentTarget.style.background = 'rgba(255,255,255,0.08)'
+              if (onItemClick) e.currentTarget.style.background = 'var(--bg-hover)'
             }}
             onMouseLeave={e => {
               if (onItemClick) e.currentTarget.style.background = COLORS.bg.card

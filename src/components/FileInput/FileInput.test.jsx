@@ -441,4 +441,40 @@ describe('FileInput Component', () => {
 
     expect(listRuns).toHaveBeenCalledWith('1')
   })
+
+  test('hydrates snapshots when loading project runs so the detail pane is complete', async () => {
+    listRuns.mockResolvedValue([{ id: 'r1', projectId: 'p1', createdAt: new Date().toISOString(), stats: { totalFiles: 1 } }])
+    getRun.mockResolvedValue({
+      id: 'r1',
+      snapshot: { nodes: [], edges: [], cyclicEdges: [], stats: {} },
+      stats: { totalFiles: 1, totalComponents: 1 },
+    })
+    renderFileInput({
+      selectedProject: { id: 'p1', name: 'Project' },
+      selectedRunId: 'r1',
+      runs: [],
+    })
+    await waitFor(() => {
+      expect(screen.getByTestId('run-detail-snapshot').textContent).toContain('Available')
+    })
+  })
+
+  test('uses hydrated runs with snapshots for the selected run detail', async () => {
+    listRuns.mockResolvedValue([])
+    const hydratedRun = {
+      id: 'hydrated-1',
+      projectId: 'p1',
+      createdAt: new Date().toISOString(),
+      snapshot: { nodes: [], edges: [], cyclicEdges: [], stats: {} },
+      stats: { totalFiles: 2, totalComponents: 2, healthScore: 89 },
+    }
+    renderFileInput({
+      selectedProject: { id: 'p1', name: 'Project' },
+      selectedRunId: 'hydrated-1',
+      runs: [hydratedRun],
+    })
+    await waitFor(() => {
+      expect(screen.getByTestId('run-detail-snapshot').textContent).toContain('Available')
+    })
+  })
 })

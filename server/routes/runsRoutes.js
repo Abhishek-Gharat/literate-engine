@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import { getAnalysisRun, listAnalysisRuns } from '../db/queries.js'
-import { BadRequestError } from '../errors/ApiError.js'
+import { BadRequestError, NotFoundError } from '../errors/ApiError.js'
+import { ownerFrom } from '../middleware/authorization.js'
 
 const router = Router({ mergeParams: true })
 
@@ -13,10 +14,10 @@ router.get('/', (req, res, next) => {
     }
 
     try {
-      const runs = listAnalysisRuns(projectId)
+      const runs = listAnalysisRuns(projectId, ownerFrom(req))
       res.status(200).json({ runs })
     } catch (error) {
-      if (error.code === 'PROJECT_NOT_FOUND') {
+      if (error.code === 'PROJECT_NOT_FOUND' && !ownerFrom(req)) {
         throw new BadRequestError(error.message)
       }
       throw error
@@ -30,10 +31,11 @@ router.get('/', (req, res, next) => {
 router.get('/:id', (req, res, next) => {
   try {
     const { id } = req.params
-    const run = getAnalysisRun(id)
+    const owner = ownerFrom(req)
+    const run = getAnalysisRun(id, owner)
 
     if (!run) {
-      throw new BadRequestError(`Analysis run not found: ${id}`)
+      throw owner ? new NotFoundError('RUN_NOT_FOUND', 'Run not found.') : new BadRequestError(`Analysis run not found: ${id}`)
     }
 
     res.status(200).json(run)

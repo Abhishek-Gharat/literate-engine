@@ -7,9 +7,9 @@ const NODE_WIDTH = 190
 const NODE_HEIGHT = 54
 
 const STATUS_COLORS = {
-  added: '#22c55e',
-  removed: '#ef4444',
-  unchanged: '#64748b',
+  added: 'var(--status-success)',
+  removed: 'var(--status-error)',
+  unchanged: 'var(--text-secondary)',
 }
 
 function layoutNodes(nodes) {
@@ -41,10 +41,10 @@ function buildFlowElements(diff) {
       draggable: false,
       data: { label: node.data?.label || node.id },
       style: {
-        background: dim ? '#1a1a1a' : `${color}1f`,
-        border: `1px solid ${dim ? 'rgba(255,255,255,0.14)' : color}`,
+        background: dim ? 'var(--bg-surface)' : 'var(--bg-card)',
+        border: `1px solid ${dim ? 'var(--border-light)' : color}`,
         borderRadius: '8px',
-        color: dim ? '#a0a0a0' : color,
+        color: dim ? 'var(--text-muted)' : color,
         fontSize: '11px',
         fontFamily: "'JetBrains Mono', monospace",
         padding: '6px 10px',
@@ -63,7 +63,7 @@ function buildFlowElements(diff) {
       target: edge.target,
       animated: status === 'added',
       style: {
-        stroke: dim ? 'rgba(255,255,255,0.07)' : color,
+        stroke: dim ? 'var(--border-default)' : color,
         strokeWidth: dim ? 1 : 1.6,
         strokeDasharray: status === 'removed' ? '4 4' : undefined,
         opacity: dim ? 0.5 : 0.9,
@@ -105,10 +105,10 @@ export default function GraphDiffModal({ previousRun, currentRun, onClose }) {
         position: 'fixed',
         inset: 0,
         zIndex: 2000,
-        background: 'rgba(0,0,0,0.85)',
+        background: 'var(--bg-main)',
         display: 'flex',
         flexDirection: 'column',
-        padding: '24px'
+        padding: '20px'
       }}
     >
       <div style={{
@@ -119,10 +119,10 @@ export default function GraphDiffModal({ previousRun, currentRun, onClose }) {
         flexShrink: 0
       }}>
         <div>
-          <div style={{ fontSize: '16px', fontWeight: '700', color: '#ffffff' }}>
+          <div style={{ fontSize: '16px', fontWeight: '700', color: 'var(--text-primary)' }}>
             Graph Diff
           </div>
-          <div style={{ fontSize: '12px', color: '#94a3b8', marginTop: '2px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '2px' }}>
             {new Date(previousRun.createdAt).toLocaleString()} → {new Date(currentRun.createdAt).toLocaleString()}
           </div>
         </div>
@@ -130,7 +130,7 @@ export default function GraphDiffModal({ previousRun, currentRun, onClose }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <LegendChip color={STATUS_COLORS.added} label={`+${summary.addedFiles} files`} />
           <LegendChip color={STATUS_COLORS.removed} label={`-${summary.removedFiles} files`} />
-          <LegendChip color="#94a3b8" label={`${summary.unchangedFiles} unchanged`} />
+          <LegendChip color="var(--text-secondary)" label={`${summary.unchangedFiles} unchanged`} />
           <LegendChip color={STATUS_COLORS.added} label={`+${summary.addedDeps} deps`} dashed />
           <LegendChip color={STATUS_COLORS.removed} label={`-${summary.removedDeps} deps`} dashed />
           <button
@@ -139,10 +139,10 @@ export default function GraphDiffModal({ previousRun, currentRun, onClose }) {
             style={{
               width: '32px',
               height: '32px',
-              background: '#1a1a1a',
-              border: '1px solid rgba(255,255,255,0.15)',
+              background: 'var(--bg-surface)',
+              border: '1px solid var(--border-light)',
               borderRadius: '8px',
-              color: '#ededed',
+              color: 'var(--text-primary)',
               cursor: 'pointer',
               fontSize: '16px',
               lineHeight: 1
@@ -151,7 +151,7 @@ export default function GraphDiffModal({ previousRun, currentRun, onClose }) {
         </div>
       </div>
 
-      <div style={{ flex: 1, minHeight: 0, border: '1px solid rgba(255,255,255,0.12)', borderRadius: '12px', overflow: 'hidden' }}>
+      <div style={{ flex: 1, minHeight: 0, border: '1px solid var(--border-default)', borderRadius: '12px', overflow: 'hidden' }}>
         <ReactFlowProvider>
           <FlowCanvas diff={diff} />
         </ReactFlowProvider>
@@ -175,7 +175,7 @@ function FlowCanvas({ diff }) {
       elementsSelectable={false}
       proOptions={{ hideAttribution: true }}
     >
-      <Background color="rgba(255,255,255,0.06)" gap={24} size={1} />
+      <Background color="var(--border-default)" gap={24} size={1} />
     </ReactFlow>
   )
 }
@@ -192,8 +192,8 @@ function LegendChip({ color, label, dashed = false }) {
       color,
       padding: '3px 9px',
       borderRadius: '999px',
-      border: `1px solid ${color}44`,
-      background: `${color}12`
+      border: '1px solid var(--border-light)',
+      background: 'var(--bg-surface)'
     }}>
       <span style={{
         width: '10px',

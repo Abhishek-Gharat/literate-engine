@@ -38,17 +38,15 @@ export function IssuesPanel({
           alignItems: 'center',
           gap: '8px',
           padding: '8px 14px',
-          background: 'rgba(15, 23, 42, 0.85)',
-          backdropFilter: 'blur(16px)',
-          WebkitBackdropFilter: 'blur(16px)',
-          border: '1px solid rgba(255, 255, 255, 0.12)',
+          background: 'var(--glass-bg)',
+          border: '1px solid var(--border-default)',
           borderRadius: '10px',
-          color: '#f8fafc',
+          color: 'var(--text-primary)',
           fontSize: '12px',
           fontWeight: '600',
           cursor: 'pointer',
           zIndex: 10,
-          boxShadow: '0 8px 24px rgba(0, 0, 0, 0.4)',
+          boxShadow: '0 4px 12px -4px var(--border-medium)',
           transition: 'all 0.18s ease',
         }}
       >
@@ -57,12 +55,12 @@ export function IssuesPanel({
         {counts.total > 0 && (
           <span style={{
             padding: '2px 8px',
-            background: counts.critical > 0 ? 'rgba(239, 68, 68, 0.2)' : 'rgba(245, 158, 11, 0.2)',
-            border: `1px solid ${counts.critical > 0 ? 'rgba(239, 68, 68, 0.5)' : 'rgba(245, 158, 11, 0.5)'}`,
+            background: 'var(--bg-hover)',
+            border: `1px solid ${counts.critical > 0 ? 'var(--status-error)' : 'var(--status-warning)'}`,
             borderRadius: '999px',
             fontSize: '11px',
             fontWeight: '700',
-            color: counts.critical > 0 ? '#fca5a5' : '#fde68a',
+            color: counts.critical > 0 ? 'var(--status-error)' : 'var(--status-warning)',
           }}>
             {counts.total}
           </span>
@@ -74,13 +72,13 @@ export function IssuesPanel({
   const getSeverityBadge = (severity) => {
     switch (severity) {
       case SEVERITY.CRITICAL:
-        return { label: '🔴 Critical', color: '#ef4444', bg: 'rgba(239, 68, 68, 0.15)', border: 'rgba(239, 68, 68, 0.4)' }
+        return { label: '🔴 Critical', color: 'var(--status-error)', bg: 'var(--bg-hover)', border: 'var(--border-light)' }
       case SEVERITY.HIGH:
-        return { label: '🔴 High', color: '#f97316', bg: 'rgba(249, 115, 22, 0.15)', border: 'rgba(249, 115, 22, 0.4)' }
+        return { label: '🔴 High', color: 'var(--status-warning)', bg: 'var(--bg-hover)', border: 'var(--border-light)' }
       case SEVERITY.MEDIUM:
-        return { label: '🟠 Medium', color: '#eab308', bg: 'rgba(234, 179, 8, 0.15)', border: 'rgba(234, 179, 8, 0.4)' }
+        return { label: '🟠 Medium', color: 'var(--status-warning)', bg: 'var(--bg-hover)', border: 'var(--border-light)' }
       default:
-        return { label: '🟡 Low', color: '#94a3b8', bg: 'rgba(148, 163, 184, 0.15)', border: 'rgba(148, 163, 184, 0.4)' }
+        return { label: '🟡 Low', color: 'var(--text-muted)', bg: 'var(--bg-hover)', border: 'var(--border-light)' }
     }
   }
 
@@ -93,14 +91,12 @@ export function IssuesPanel({
         right: '16px',
         width: '360px',
         maxHeight: 'calc(100vh - 120px)',
-        background: 'rgba(11, 15, 25, 0.96)',
-        backdropFilter: 'blur(20px)',
-        WebkitBackdropFilter: 'blur(20px)',
-        border: '1px solid rgba(255, 255, 255, 0.12)',
+        background: 'var(--glass-bg)',
+        border: '1px solid var(--border-default)',
         borderRadius: '16px',
         padding: '16px',
         zIndex: 20,
-        boxShadow: '0 16px 40px rgba(0, 0, 0, 0.6)',
+        boxShadow: '0 12px 32px -8px var(--border-medium)',
         display: 'flex',
         flexDirection: 'column',
       }}
@@ -111,17 +107,17 @@ export function IssuesPanel({
         alignItems: 'center',
         justifyContent: 'space-between',
         paddingBottom: '12px',
-        borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+        borderBottom: '1px solid var(--border-muted)',
         marginBottom: '12px',
         flexShrink: 0,
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <span style={{ fontSize: '16px' }}>⚠️</span>
           <div>
-            <div style={{ fontSize: '13.5px', fontWeight: '700', color: '#f8fafc' }}>
+            <div style={{ fontSize: '13.5px', fontWeight: '700', color: 'var(--text-primary)' }}>
               Architecture Issues
             </div>
-            <div style={{ fontSize: '11px', color: '#94a3b8' }}>
+            <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
               {counts.total} issue{counts.total === 1 ? '' : 's'} prioritized by graph risk
             </div>
           </div>
@@ -137,7 +133,7 @@ export function IssuesPanel({
             background: 'transparent',
             border: 'none',
             borderRadius: '6px',
-            color: '#94a3b8',
+            color: 'var(--text-muted)',
             fontSize: '18px',
             cursor: 'pointer',
           }}
@@ -150,8 +146,8 @@ export function IssuesPanel({
       {/* "What should I fix first?" — Top Recommendations */}
       {recommendations.length > 0 && (
         <div style={{
-          background: 'rgba(239, 68, 68, 0.08)',
-          border: '1px solid rgba(239, 68, 68, 0.25)',
+          background: 'var(--bg-surface)',
+          border: '1px solid var(--border-default)',
           borderRadius: '10px',
           padding: '10px 12px',
           marginBottom: '14px',
@@ -160,7 +156,7 @@ export function IssuesPanel({
           <div style={{
             fontSize: '10.5px',
             fontWeight: '700',
-            color: '#f87171',
+            color: 'var(--status-error)',
             textTransform: 'uppercase',
             letterSpacing: '0.6px',
             marginBottom: '6px',
@@ -184,27 +180,27 @@ export function IssuesPanel({
                   alignItems: 'center',
                   gap: '8px',
                   padding: '5px 8px',
-                  background: 'rgba(15, 23, 42, 0.6)',
-                  border: '1px solid rgba(255, 255, 255, 0.06)',
+                  background: 'var(--bg-input)',
+                  border: '1px solid var(--border-muted)',
                   borderRadius: '6px',
                   cursor: 'pointer',
                   transition: 'all 0.15s ease'
                 }}
                 onMouseEnter={e => {
-                  e.currentTarget.style.borderColor = 'rgba(248, 113, 113, 0.5)'
-                  e.currentTarget.style.background = 'rgba(15, 23, 42, 0.9)'
+                  e.currentTarget.style.borderColor = 'var(--border-medium)'
+                  e.currentTarget.style.background = 'var(--bg-hover)'
                 }}
                 onMouseLeave={e => {
-                  e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.06)'
-                  e.currentTarget.style.background = 'rgba(15, 23, 42, 0.6)'
+                  e.currentTarget.style.borderColor = 'var(--border-muted)'
+                  e.currentTarget.style.background = 'var(--bg-input)'
                 }}
                 title={rec.reason}
               >
                 <span style={{
                   fontSize: '10px',
                   fontWeight: '700',
-                  color: '#f87171',
-                  background: 'rgba(239, 68, 68, 0.2)',
+                  color: 'var(--status-error)',
+                  background: 'var(--bg-hover)',
                   width: '18px',
                   height: '18px',
                   borderRadius: '50%',
@@ -215,13 +211,13 @@ export function IssuesPanel({
                 }}>{rec.rank}</span>
                 <span style={{
                   fontSize: '11px',
-                  color: '#f1f5f9',
+                  color: 'var(--text-primary)',
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
                   whiteSpace: 'nowrap',
                   flex: 1
                 }}>{rec.title}</span>
-                <span style={{ fontSize: '10px', color: '#94a3b8' }}>→</span>
+                <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>→</span>
               </div>
             ))}
           </div>
@@ -234,17 +230,17 @@ export function IssuesPanel({
         gap: '4px',
         marginBottom: '10px',
         flexShrink: 0,
-        background: 'rgba(255, 255, 255, 0.03)',
+        background: 'var(--bg-input)',
         padding: '3px',
         borderRadius: '8px',
-        border: '1px solid rgba(255, 255, 255, 0.06)',
+        border: '1px solid var(--border-muted)',
       }}>
         {[
           { id: 'all', label: 'All', count: counts.total },
-          { id: SEVERITY.CRITICAL, label: 'Critical', count: counts.critical, color: '#ef4444' },
-          { id: SEVERITY.HIGH, label: 'High', count: counts.high, color: '#f97316' },
-          { id: SEVERITY.MEDIUM, label: 'Med', count: counts.medium, color: '#eab308' },
-          { id: SEVERITY.LOW, label: 'Low', count: counts.low, color: '#94a3b8' },
+          { id: SEVERITY.CRITICAL, label: 'Critical', count: counts.critical, color: 'var(--status-error)' },
+          { id: SEVERITY.HIGH, label: 'High', count: counts.high, color: 'var(--status-warning)' },
+          { id: SEVERITY.MEDIUM, label: 'Med', count: counts.medium, color: 'var(--status-warning)' },
+          { id: SEVERITY.LOW, label: 'Low', count: counts.low, color: 'var(--text-muted)' },
         ].map(tab => (
           <button
             key={tab.id}
@@ -252,10 +248,10 @@ export function IssuesPanel({
             style={{
               flex: 1,
               padding: '4px 6px',
-              background: filterSeverity === tab.id ? 'rgba(255, 255, 255, 0.1)' : 'transparent',
+              background: filterSeverity === tab.id ? 'var(--bg-surface)' : 'transparent',
               border: 'none',
               borderRadius: '6px',
-              color: filterSeverity === tab.id ? (tab.color || '#ffffff') : '#64748b',
+              color: filterSeverity === tab.id ? (tab.color || 'var(--text-primary)') : 'var(--text-muted)',
               fontSize: '10.5px',
               fontWeight: filterSeverity === tab.id ? '700' : '500',
               cursor: 'pointer',
@@ -284,12 +280,12 @@ export function IssuesPanel({
           <div style={{
             padding: '32px 16px',
             textAlign: 'center',
-            color: '#64748b',
+            color: 'var(--text-muted)',
             fontSize: '12px'
           }}>
             <div style={{ fontSize: '24px', marginBottom: '8px' }}>✓</div>
             <div>No {filterSeverity !== 'all' ? `${filterSeverity} ` : ''}issues found.</div>
-            <div style={{ fontSize: '11px', marginTop: '4px', color: '#475569' }}>
+            <div style={{ fontSize: '11px', marginTop: '4px', color: 'var(--text-secondary)' }}>
               Architecture is clean in this category.
             </div>
           </div>
@@ -300,7 +296,7 @@ export function IssuesPanel({
               <div
                 key={issue.id}
                 style={{
-                  background: 'rgba(255, 255, 255, 0.03)',
+                  background: 'var(--bg-surface)',
                   border: `1px solid ${badge.border}`,
                   borderRadius: '10px',
                   padding: '10px 12px',
@@ -323,7 +319,7 @@ export function IssuesPanel({
                     {badge.label}
                   </span>
                   {issue.affectedCount > 0 && (
-                    <span style={{ fontSize: '10.5px', color: '#94a3b8', fontFamily: 'monospace' }}>
+                    <span style={{ fontSize: '10.5px', color: 'var(--text-muted)', fontFamily: 'monospace' }}>
                       {issue.affectedCount} affected module{issue.affectedCount === 1 ? '' : 's'}
                     </span>
                   )}
@@ -332,7 +328,7 @@ export function IssuesPanel({
                 <div style={{
                   fontSize: '12px',
                   fontWeight: '600',
-                  color: '#f8fafc',
+                  color: 'var(--text-primary)',
                   lineHeight: '1.4'
                 }}>
                   {issue.title}
@@ -340,7 +336,7 @@ export function IssuesPanel({
 
                 <div style={{
                   fontSize: '11px',
-                  color: '#94a3b8',
+                  color: 'var(--text-muted)',
                   lineHeight: '1.4',
                 }}>
                   {issue.reason}
@@ -350,14 +346,14 @@ export function IssuesPanel({
                 {issue.whyItMatters && (
                   <div style={{
                     fontSize: '10.5px',
-                    color: '#cbd5e1',
-                    background: 'rgba(255, 255, 255, 0.03)',
-                    borderLeft: '2px solid rgba(255, 255, 255, 0.2)',
+                    color: 'var(--text-secondary)',
+                    background: 'var(--bg-input)',
+                    borderLeft: '2px solid var(--border-medium)',
                     padding: '5px 8px',
                     borderRadius: '4px',
                     lineHeight: '1.4'
                   }}>
-                    <strong style={{ color: '#e2e8f0' }}>Why it matters:</strong> {issue.whyItMatters}
+                    <strong style={{ color: 'var(--text-primary)' }}>Why it matters:</strong> {issue.whyItMatters}
                   </div>
                 )}
 
@@ -370,10 +366,10 @@ export function IssuesPanel({
                     }}
                     style={{
                       padding: '3px 8px',
-                      background: 'rgba(255, 255, 255, 0.06)',
-                      border: '1px solid rgba(255, 255, 255, 0.12)',
+                      background: 'var(--bg-input)',
+                      border: '1px solid var(--border-default)',
                       borderRadius: '5px',
-                      color: '#e2e8f0',
+                      color: 'var(--text-primary)',
                       fontSize: '10.5px',
                       fontWeight: '600',
                       cursor: 'pointer',
@@ -387,10 +383,10 @@ export function IssuesPanel({
                       onClick={() => onViewImpact(issue.nodeId)}
                       style={{
                         padding: '3px 8px',
-                        background: 'rgba(245, 158, 11, 0.15)',
-                        border: '1px solid rgba(245, 158, 11, 0.35)',
+                        background: 'var(--bg-hover)',
+                        border: '1px solid var(--status-warning)',
                         borderRadius: '5px',
-                        color: '#fde047',
+                        color: 'var(--status-warning)',
                         fontSize: '10.5px',
                         fontWeight: '600',
                         cursor: 'pointer',
@@ -409,10 +405,10 @@ export function IssuesPanel({
                       })}
                       style={{
                         padding: '3px 8px',
-                        background: 'linear-gradient(135deg, rgba(239, 68, 68, 0.25), rgba(168, 85, 247, 0.25))',
-                        border: '1px solid rgba(239, 68, 68, 0.5)',
+                        background: 'var(--bg-surface)',
+                        border: '1px solid var(--status-error)',
                         borderRadius: '5px',
-                        color: '#fce7f3',
+                        color: 'var(--status-error)',
                         fontSize: '10.5px',
                         fontWeight: '700',
                         cursor: 'pointer',

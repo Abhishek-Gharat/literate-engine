@@ -23,10 +23,10 @@ export default function EmptyState({
       }}
     >
       <div style={{ fontSize: '32px', marginBottom: '12px' }}>{icon}</div>
-      <div style={{ fontSize: '13px', color: '#94a3b8', marginBottom: '8px' }}>
+      <div style={{ fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '8px' }}>
         {title}
       </div>
-      <div style={{ fontSize: '12px', color: '#64748b' }}>
+      <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
         {subtitle}
       </div>
     </div>

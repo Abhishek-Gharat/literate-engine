@@ -1,26 +1,26 @@
 import { Handle, Position } from '@xyflow/react'
 
 const TYPE_CONFIG = {
-  root:      { icon: '⚡', color: '#818cf8', label: 'Root', bg: 'rgba(129, 140, 248, 0.12)' },
-  entry:     { icon: '🚪', color: '#22d3ee', label: 'Entry Point', bg: 'rgba(34, 211, 238, 0.12)' },
-  page:      { icon: '📄', color: '#38bdf8', label: 'Page', bg: 'rgba(56, 189, 248, 0.12)' },
-  component: { icon: '🧩', color: '#10b981', label: 'Component', bg: 'rgba(16, 185, 129, 0.12)' },
-  hook:      { icon: '🪝', color: '#f43f5e', label: 'Hook', bg: 'rgba(244, 63, 94, 0.12)' },
-  context:   { icon: '🧭', color: '#a855f7', label: 'Context', bg: 'rgba(168, 85, 247, 0.12)' },
-  index:     { icon: '🧭', color: '#a855f7', label: 'Context', bg: 'rgba(168, 85, 247, 0.12)' },
-  ghost:     { icon: '👻', color: '#94a3b8', label: 'External', bg: 'rgba(148, 163, 184, 0.12)' },
+  root:      { icon: 'R', color: 'var(--node-root)', label: 'Root', bg: 'var(--bg-hover)' },
+  entry:     { icon: 'E', color: 'var(--node-page)', label: 'Entry Point', bg: 'var(--bg-hover)' },
+  page:      { icon: 'P', color: 'var(--node-page)', label: 'Page', bg: 'var(--bg-hover)' },
+  component: { icon: 'C', color: 'var(--node-component)', label: 'Component', bg: 'var(--bg-hover)' },
+  hook:      { icon: 'H', color: 'var(--node-hook)', label: 'Hook', bg: 'var(--bg-hover)' },
+  context:   { icon: 'X', color: 'var(--node-context)', label: 'Context', bg: 'var(--bg-hover)' },
+  index:     { icon: 'X', color: 'var(--node-index)', label: 'Context', bg: 'var(--bg-hover)' },
+  ghost:     { icon: 'E', color: 'var(--node-external)', label: 'External', bg: 'var(--bg-hover)' },
 }
 
 const HEAT_LEVELS = {
-  1: { color: '#f59e0b', name: 'warm' },
-  2: { color: '#fb923c', name: 'hot' },
-  3: { color: '#ef4444', name: 'critical' },
+  1: { color: 'var(--status-warning)', name: 'warm' },
+  2: { color: 'var(--status-warning)', name: 'hot' },
+  3: { color: 'var(--status-error)', name: 'critical' },
 }
 
 const RISK_LEVELS = {
-  1: { color: '#c084fc', name: 'elevated' },
-  2: { color: '#a855f7', name: 'high' },
-  3: { color: '#7c3aed', name: 'critical' },
+  1: { color: 'var(--node-index)', name: 'elevated' },
+  2: { color: 'var(--node-index)', name: 'high' },
+  3: { color: 'var(--node-index)', name: 'critical' },
 }
 
 export default function ComponentNode({ data, selected }) {
@@ -38,17 +38,17 @@ export default function ComponentNode({ data, selected }) {
   // Borders are written as explicit longhands: mixing the `border` shorthand
   // with `borderTop`/`borderLeft` makes React warn about conflicting style
   // properties and lets one declaration silently win over the other.
-  const sideBorderColor = selected ? config.color : 'rgba(255, 255, 255, 0.10)'
+  const sideBorderColor = selected ? config.color : 'var(--border-default)'
   const topBorderColor = accent ? accent.color : config.color
   const leftBorderColor = accent ? accent.color : sideBorderColor
 
   const restingShadow = isFocused
-    ? '0 0 0 3px rgba(99, 102, 241, 0.9), 0 0 28px rgba(99, 102, 241, 0.45), 0 12px 36px -4px rgba(0, 0, 0, 0.6)'
+    ? '0 0 0 3px var(--color-primary-border), 0 4px 14px -2px var(--border-medium)'
     : isImpacted
-      ? '0 0 0 3px rgba(245, 166, 35, 0.75), 0 0 24px rgba(245, 166, 35, 0.35), 0 4px 20px -2px rgba(0, 0, 0, 0.5)'
+      ? '0 0 0 3px var(--border-medium), 0 4px 14px -2px var(--border-medium)'
       : selected
-        ? `0 0 0 2px ${config.color}55, 0 12px 36px -4px ${config.color}40, 0 0 20px ${config.color}20`
-        : '0 4px 20px -2px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.04)'
+        ? '0 0 0 2px var(--color-primary-border), 0 4px 14px -2px var(--border-medium)'
+        : '0 2px 8px -2px var(--border-light), 0 0 0 1px var(--border-muted)'
 
   return (
     <div
@@ -60,11 +60,7 @@ export default function ComponentNode({ data, selected }) {
             : undefined
       }
       style={{
-        background: accent
-          ? `linear-gradient(135deg, ${accent.color}18 0%, rgba(15, 20, 32, 0.92) 55%)`
-          : selected
-            ? `linear-gradient(135deg, ${config.color}15 0%, rgba(16, 21, 35, 0.95) 100%)`
-            : 'rgba(13, 17, 28, 0.88)',
+        background: 'var(--bg-surface)',
         borderTopStyle: 'solid',
         borderTopWidth: '2.5px',
         borderTopColor: topBorderColor,
@@ -81,8 +77,6 @@ export default function ComponentNode({ data, selected }) {
         minWidth: '185px',
         maxWidth: '220px',
         fontFamily: "'Inter', system-ui, sans-serif",
-        backdropFilter: 'blur(16px)',
-        WebkitBackdropFilter: 'blur(16px)',
         boxShadow: restingShadow,
         transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
         overflow: 'hidden',
@@ -91,12 +85,12 @@ export default function ComponentNode({ data, selected }) {
       onMouseEnter={(e) => {
         if (!selected) {
           // Only brighten the neutral edges — the accent edges carry meaning.
-          e.currentTarget.style.borderRightColor = 'rgba(255, 255, 255, 0.25)'
-          e.currentTarget.style.borderBottomColor = 'rgba(255, 255, 255, 0.25)'
-          if (!accent) e.currentTarget.style.borderLeftColor = 'rgba(255, 255, 255, 0.25)'
+          e.currentTarget.style.borderRightColor = 'var(--border-medium)'
+          e.currentTarget.style.borderBottomColor = 'var(--border-medium)'
+          if (!accent) e.currentTarget.style.borderLeftColor = 'var(--border-medium)'
           e.currentTarget.style.transform = 'translateY(-2px)'
           if (!isFocused && !isImpacted) {
-            e.currentTarget.style.boxShadow = `0 10px 28px -4px rgba(0,0,0,0.6), 0 0 18px ${config.color}25`
+            e.currentTarget.style.boxShadow = '0 4px 14px -2px var(--border-medium)'
           }
         }
       }}
@@ -119,8 +113,8 @@ export default function ComponentNode({ data, selected }) {
           background: config.color,
           width: 8,
           height: 8,
-          border: '2px solid #07090e',
-          boxShadow: `0 0 8px ${config.color}`,
+          border: '2px solid var(--bg-main)',
+          boxShadow: 'none',
           top: -4,
         }}
       />
@@ -132,8 +126,8 @@ export default function ComponentNode({ data, selected }) {
           display: 'flex',
           alignItems: 'center',
           gap: '6px',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
-          background: 'rgba(255, 255, 255, 0.02)',
+          borderBottom: '1px solid var(--border-muted)',
+          background: 'var(--bg-hover)',
         }}
       >
         <span
@@ -171,8 +165,8 @@ export default function ComponentNode({ data, selected }) {
               fontWeight: '700',
               fontFamily: "'JetBrains Mono', monospace",
               color: heat.color,
-              background: `${heat.color}1a`,
-              border: `1px solid ${heat.color}44`,
+              background: 'var(--bg-hover)',
+              border: '1px solid var(--border-default)',
               padding: '1px 6px',
               borderRadius: '999px',
             }}
@@ -189,8 +183,8 @@ export default function ComponentNode({ data, selected }) {
               fontWeight: '700',
               fontFamily: "'JetBrains Mono', monospace",
               color: risk.color,
-              background: `${risk.color}1a`,
-              border: `1px solid ${risk.color}44`,
+              background: 'var(--bg-hover)',
+              border: '1px solid var(--border-default)',
               padding: '1px 6px',
               borderRadius: '999px',
             }}
@@ -204,11 +198,11 @@ export default function ComponentNode({ data, selected }) {
             style={{
               marginLeft: 'auto',
               fontSize: '9px',
-              color: '#94a3b8',
-              background: 'rgba(255,255,255,0.06)',
+              color: 'var(--text-muted)',
+              background: 'var(--bg-hover)',
               padding: '1px 6px',
               borderRadius: '999px',
-              border: '1px solid rgba(255,255,255,0.08)',
+              border: '1px solid var(--border-default)',
             }}
           >
             ext
@@ -218,10 +212,10 @@ export default function ComponentNode({ data, selected }) {
 
       {/* Filename */}
       <div
-        data-node-label={data.label}
+        data-node-label={data.displayLabel || data.label}
         style={{
           padding: '9px 12px 7px',
-          color: '#f8fafc',
+          color: 'var(--text-primary)',
           fontWeight: '600',
           fontSize: '12.5px',
           fontFamily: "'JetBrains Mono', monospace",
@@ -230,7 +224,7 @@ export default function ComponentNode({ data, selected }) {
           letterSpacing: '0.1px',
         }}
       >
-        {data.label}
+        {data.displayLabel || data.label}
       </div>
 
       {/* Stats pill footer */}
@@ -246,11 +240,11 @@ export default function ComponentNode({ data, selected }) {
         <span
           style={{
             fontSize: '10.5px',
-            color: importCount > 0 ? '#c084fc' : '#64748b',
-            background: importCount > 0 ? 'rgba(192, 132, 252, 0.10)' : 'rgba(255,255,255,0.03)',
+            color: importCount > 0 ? 'var(--node-index)' : 'var(--text-muted)',
+            background: importCount > 0 ? 'var(--bg-hover)' : 'var(--bg-input)',
             padding: '2px 7px',
             borderRadius: '5px',
-            border: `1px solid ${importCount > 0 ? 'rgba(192, 132, 252, 0.25)' : 'transparent'}`,
+            border: `1px solid ${importCount > 0 ? 'var(--border-light)' : 'transparent'}`,
             display: 'flex',
             alignItems: 'center',
             gap: '3px',
@@ -264,11 +258,11 @@ export default function ComponentNode({ data, selected }) {
         <span
           style={{
             fontSize: '10.5px',
-            color: usedByCount > 0 ? '#34d399' : '#64748b',
-            background: usedByCount > 0 ? 'rgba(52, 211, 153, 0.10)' : 'rgba(255,255,255,0.03)',
+            color: usedByCount > 0 ? 'var(--status-success)' : 'var(--text-muted)',
+            background: usedByCount > 0 ? 'var(--bg-hover)' : 'var(--bg-input)',
             padding: '2px 7px',
             borderRadius: '5px',
-            border: `1px solid ${usedByCount > 0 ? 'rgba(52, 211, 153, 0.25)' : 'transparent'}`,
+            border: `1px solid ${usedByCount > 0 ? 'var(--border-light)' : 'transparent'}`,
             display: 'flex',
             alignItems: 'center',
             gap: '3px',
@@ -287,8 +281,8 @@ export default function ComponentNode({ data, selected }) {
           background: config.color,
           width: 8,
           height: 8,
-          border: '2px solid #07090e',
-          boxShadow: `0 0 8px ${config.color}`,
+          border: '2px solid var(--bg-main)',
+          boxShadow: 'none',
           bottom: -4,
         }}
       />

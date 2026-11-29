@@ -138,7 +138,7 @@ export function getPreviousRun(runs, currentRunId, projectId) {
   // Filter by project and sort by date
   const projectRuns = runs
     .filter(r => r.projectId === projectId)
-    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+    .toSorted((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
 
   const currentIndex = projectRuns.findIndex(r => r.id === currentRunId)
   if (currentIndex === -1 || currentIndex >= projectRuns.length - 1) {

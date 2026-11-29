@@ -17,7 +17,7 @@ export default function RunDetailStats({ stats }) {
       <div
         style={{
           fontSize: '11px',
-          color: '#64748b',
+          color: 'var(--text-muted)',
           fontWeight: '600',
           textTransform: 'uppercase',
           letterSpacing: '0.5px',

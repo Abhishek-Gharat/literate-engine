@@ -15,7 +15,7 @@ export default function RunDetailDeadCode({ run }) {
     const nodes = snapshot.nodes || []
     return nodes
       .filter((node) => !node.isGhost && (node.deadExports?.length || 0) > 0)
-      .sort((a, b) => b.deadExports.length - a.deadExports.length || a.id.localeCompare(b.id))
+      .toSorted((a, b) => b.deadExports.length - a.deadExports.length || a.id.localeCompare(b.id))
       .slice(0, MAX_FILES)
   }, [run])
 
@@ -33,7 +33,7 @@ export default function RunDetailDeadCode({ run }) {
       }}>
         <span style={{
           fontSize: '11px',
-          color: '#64748b',
+          color: 'var(--text-muted)',
           fontWeight: '600',
           textTransform: 'uppercase',
           letterSpacing: '0.5px'
@@ -42,7 +42,7 @@ export default function RunDetailDeadCode({ run }) {
           fontSize: '11px',
           fontFamily: 'monospace',
           fontWeight: '700',
-          color: '#fb923c'
+          color: 'var(--status-warning)'
         }}>{total}</span>
       </div>
 
@@ -52,12 +52,12 @@ export default function RunDetailDeadCode({ run }) {
         return (
           <div key={file.id} style={{
             padding: '8px 2px',
-            borderBottom: '1px solid #1e293b80',
+            borderBottom: '1px solid var(--border-default)',
             fontSize: '12px'
           }}>
             <code style={{
               fontFamily: "'JetBrains Mono', monospace",
-              color: '#cbd5e1',
+              color: 'var(--text-primary)',
               display: 'block',
               marginBottom: '4px',
               wordBreak: 'break-all'
@@ -67,15 +67,15 @@ export default function RunDetailDeadCode({ run }) {
                 <span key={name} style={{
                   fontSize: '10px',
                   fontFamily: "'JetBrains Mono', monospace",
-                  color: '#fca5a5',
-                  background: '#ef444415',
-                  border: '1px solid #ef444433',
+                  color: 'var(--status-error)',
+                  background: 'var(--bg-hover)',
+                  border: '1px solid var(--border-light)',
                   padding: '1px 6px',
                   borderRadius: '4px'
                 }}>{name}</span>
               ))}
               {rest > 0 && (
-                <span style={{ fontSize: '10px', color: '#64748b' }}>+{rest} more</span>
+                <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>+{rest} more</span>
               )}
             </div>
           </div>

@@ -1,4 +1,5 @@
 import { updateProjectRunCount } from './projectsApi'
+import { isAuthMode } from './runtimeConfig.js'
 
 const API_BASE = import.meta.env.VITE_API_BASE || import.meta.env.VITE_REACTVIZ_API_URL || ''
 
@@ -32,6 +33,7 @@ function saveLocalRuns(runs) {
 }
 
 export function createLocalRun(projectId, snapshot, stats, unresolvedImports, analysisErrors) {
+  if (isAuthMode()) throw new Error('Local run storage is disabled in authenticated mode.')
   const runs = getLocalRuns()
   const now = new Date().toISOString()
   const newRun = {
@@ -58,6 +60,7 @@ async function fetchWithColdStartFallback(url, options = {}) {
   try {
     const response = await fetch(url, {
       ...options,
+      credentials: 'include',
       signal: controller.signal,
     })
     clearTimeout(timeoutId)
@@ -84,10 +87,11 @@ export async function listRuns(projectId) {
     const data = await response.json()
     return data.runs || []
   } catch (error) {
+    if (isAuthMode()) throw error
     console.warn('[RunsAPI] Backend unavailable, falling back to local runs:', error.message)
     const allRuns = getLocalRuns()
     const runs = allRuns.filter(r => r.projectId === projectId)
-    return runs.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+    return runs.toSorted((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
   }
 }
 
@@ -104,6 +108,7 @@ export async function getRun(runId) {
 
     return response.json()
   } catch (error) {
+    if (isAuthMode()) throw error
     console.warn('[RunsAPI] Backend unavailable, falling back to local run:', error.message)
     const runs = getLocalRuns()
     const run = runs.find(r => r.id === runId)
@@ -116,6 +121,7 @@ export async function createRun(projectId, snapshot, stats, unresolvedImports, a
 }
 
 export function clearLocalRuns() {
+  if (isAuthMode()) return
   try {
     localStorage.removeItem(RUNS_STORAGE_KEY)
   } catch (error) {

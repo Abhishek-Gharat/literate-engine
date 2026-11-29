@@ -1,3 +1,5 @@
+import { mutationHeaders } from './csrfHeaders.js'
+
 const DEFAULT_ANALYSIS_PATH = '/api/analysis'
 
 function apiBaseUrl() {
@@ -43,8 +45,9 @@ export async function analyzeFilesWithApi(files, projectId = null) {
     
     response = await fetch(analysisEndpoint(), {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: await mutationHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify(requestBody),
+      credentials: 'include',
       signal: controller.signal,
     })
     

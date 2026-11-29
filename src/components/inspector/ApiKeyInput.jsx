@@ -1,37 +1,48 @@
-import React from 'react'
+import React, { useState } from 'react'
+import { Eye, EyeOff } from 'lucide-react'
 
-/**
- * ApiKeyInput - API key input section
- */
-export default function ApiKeyInput({ apiKey, showKey, onKeyChange, onShowKeyToggle }) {
+export default function ApiKeyInput({ apiKey, showKey = false, onKeyChange, onShowKeyToggle, inputTestId }) {
+  const [visible, setVisible] = useState(Boolean(showKey))
+  const toggle = () => {
+    setVisible((value) => !value)
+    onShowKeyToggle?.()
+  }
   return (
     <div style={{ display: 'flex', gap: '6px', marginBottom: '10px' }}>
       <input
-        type={showKey ? 'text' : 'password'}
+        aria-label="OpenRouter API key"
+        data-testid={inputTestId}
+        type={visible ? 'text' : 'password'}
         value={apiKey}
-        onChange={e => onKeyChange(e.target.value)}
+        onChange={(event) => onKeyChange?.(event.target.value)}
         placeholder="OpenRouter API key..."
         style={{
           flex: 1,
           padding: '7px 10px',
-          background: '#1a1a1a',
-          border: `1px solid ${apiKey ? 'rgba(255,255,255,0.25)' : 'rgba(255,255,255,0.12)'}`,
+          background: 'var(--bg-input)',
+          border: `1px solid ${apiKey ? 'var(--color-primary-border)' : 'var(--border-default)'}`,
           borderRadius: '8px',
-          color: '#f5f5f5',
+          color: 'var(--text-primary)',
           fontSize: '11px',
           outline: 'none'
         }}
       />
       <button
-        onClick={onShowKeyToggle}
+        type="button"
+        aria-label={visible ? 'Hide API key' : 'Show API key'}
+        aria-pressed={visible}
+        onClick={toggle}
         style={{
           background: 'none',
           border: 'none',
-          color: '#6b6b6b',
+          color: 'var(--text-muted)',
           cursor: 'pointer',
-          fontSize: '13px'
+          fontSize: '13px',
+          display: 'flex',
+          alignItems: 'center',
+          padding: '0 4px'
         }}
-      >{showKey ? '🙈' : '👁'}</button>
+      >{visible ? <EyeOff size={14} /> : <Eye size={14} />}</button>
     </div>
   )
 }

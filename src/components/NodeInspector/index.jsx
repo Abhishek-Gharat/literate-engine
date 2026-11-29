@@ -4,11 +4,11 @@ import InfoTab from '../inspector/InfoTab'
 import ApiKeyInput from '../inspector/ApiKeyInput'
 
 const TYPE_COLORS = {
-  root: '#e2e2e2',
-  component: '#5a9e6f',
-  hook: '#b07a8a',
-  page: '#4a7c9b',
-  ghost: '#8a8a8a'
+  root: 'var(--node-root)',
+  component: 'var(--node-component)',
+  hook: 'var(--node-hook)',
+  page: 'var(--node-page)',
+  ghost: 'var(--node-external)'
 }
 
 export default function NodeInspector({
@@ -34,7 +34,7 @@ export default function NodeInspector({
   const [lastNode, setLastNode] = useState(null)
   const bottomRef = useRef(null)
 
-  const color = node ? (TYPE_COLORS[node.nodeType] || '#e2e2e2') : '#e2e2e2'
+  const color = node ? (TYPE_COLORS[node.nodeType] || 'var(--node-root)') : 'var(--node-root)'
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -79,10 +79,10 @@ export default function NodeInspector({
       maxWidth: '420px',
       width: 'calc(100% - 40px)',
       zIndex: 1000,
-      background: '#111111',
-      border: '1px solid rgba(255,255,255,0.12)',
+      background: 'var(--glass-bg)',
+      border: '1px solid var(--glass-border)',
       borderRadius: '16px',
-      boxShadow: '0 20px 60px rgba(0,0,0,0.5)',
+      boxShadow: '0 12px 32px -8px var(--border-medium)',
       display: 'flex',
       flexDirection: 'column',
       maxHeight: '60vh',
@@ -92,7 +92,7 @@ export default function NodeInspector({
       <div style={{
         height: '44px',
         flexShrink: 0,
-        borderBottom: '1px solid rgba(255,255,255,0.12)',
+        borderBottom: '1px solid var(--border-default)',
         padding: '0 16px',
         display: 'flex',
         alignItems: 'center',
@@ -101,21 +101,21 @@ export default function NodeInspector({
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <div style={{
             width: '22px', height: '22px',
-            background: 'linear-gradient(135deg, #e2e2e2, #b0b0b0)',
+            background: 'var(--bg-hover)',
             borderRadius: '6px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             fontSize: '11px'
           }}>✦</div>
-          <span style={{ fontSize: '13px', fontWeight: '600', color: '#f5f5f5' }}>
+          <span style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-primary)' }}>
             AI Assistant
           </span>
           <button
             onClick={() => setShowKey(s => !s)}
             style={{
               background: 'none', border: 'none',
-              color: '#6b6b6b', cursor: 'pointer', fontSize: '11px',
+              color: 'var(--text-muted)', cursor: 'pointer', fontSize: '11px',
               padding: '2px 6px'
             }}
             title="API Key"
@@ -128,17 +128,17 @@ export default function NodeInspector({
               title="Clear chat"
               style={{
                 background: 'none', border: 'none',
-                color: '#6b6b6b', cursor: 'pointer', fontSize: '13px'
+                color: 'var(--text-muted)', cursor: 'pointer', fontSize: '13px'
               }}
-              onMouseEnter={e => e.currentTarget.style.color = '#b07a8a'}
-              onMouseLeave={e => e.currentTarget.style.color = '#6b6b6b'}
+              onMouseEnter={e => e.currentTarget.style.color = 'var(--status-error)'}
+              onMouseLeave={e => e.currentTarget.style.color = 'var(--text-muted)'}
             >🗑</button>
           )}
           <button
             onClick={handleClose}
             style={{
               background: 'none', border: 'none',
-              color: '#6b6b6b', cursor: 'pointer', fontSize: '20px',
+              color: 'var(--text-muted)', cursor: 'pointer', fontSize: '20px',
               lineHeight: '1'
             }}
           >×</button>
@@ -147,12 +147,10 @@ export default function NodeInspector({
 
       {/* API Key (expandable) */}
       {showKey && (
-        <div style={{ padding: '8px 16px', borderBottom: '1px solid rgba(255,255,255,0.12)', flexShrink: 0 }}>
+        <div style={{ padding: '8px 16px', borderBottom: '1px solid var(--border-default)', flexShrink: 0 }}>
           <ApiKeyInput
             apiKey={apiKey}
-            showKey={true}
             onKeyChange={onApiKeyChange}
-            onShowKeyToggle={() => setShowKey(s => !s)}
           />
         </div>
       )}
@@ -161,7 +159,7 @@ export default function NodeInspector({
       {node && (
         <div style={{
           padding: '8px 16px',
-          borderBottom: '1px solid rgba(255,255,255,0.12)',
+          borderBottom: '1px solid var(--border-default)',
           flexShrink: 0
         }}>
           <div style={{
@@ -169,8 +167,8 @@ export default function NodeInspector({
             alignItems: 'center',
             gap: '8px',
             padding: '6px 12px',
-            background: `${color}11`,
-            border: `1px solid ${color}33`,
+            background: 'var(--bg-hover)',
+            border: '1px solid var(--border-default)',
             borderRadius: '20px'
           }}>
             <div style={{
@@ -184,7 +182,7 @@ export default function NodeInspector({
               overflow: 'hidden', textOverflow: 'ellipsis',
               whiteSpace: 'nowrap'
             }}>{node.label}</code>
-            <span style={{ fontSize: '10px', color: '#6b6b6b', flexShrink: 0 }}>
+            <span style={{ fontSize: '10px', color: 'var(--text-muted)', flexShrink: 0 }}>
               {node.imports?.length || 0}↓ {node.importedBy?.length || 0}↑
             </span>
           </div>
@@ -194,7 +192,7 @@ export default function NodeInspector({
       {/* Tabs */}
       <div style={{
         display: 'flex',
-        borderBottom: '1px solid rgba(255,255,255,0.12)',
+        borderBottom: '1px solid var(--border-default)',
         flexShrink: 0
       }}>
         {['chat', 'info'].map(t => (
@@ -206,8 +204,8 @@ export default function NodeInspector({
               padding: '8px',
               background: 'none',
               border: 'none',
-              borderBottom: `2px solid ${tab === t ? '#e2e2e2' : 'transparent'}`,
-              color: tab === t ? '#ffffff' : '#6b6b6b',
+              borderBottom: `2px solid ${tab === t ? 'var(--accent-default)' : 'transparent'}`,
+              color: tab === t ? 'var(--text-primary)' : 'var(--text-muted)',
               cursor: 'pointer',
               fontSize: '11px',
               fontWeight: tab === t ? '600' : '400',

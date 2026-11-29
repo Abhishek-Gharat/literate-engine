@@ -12,7 +12,7 @@ export default function RunDetailSnapshot({ hasSnapshot }) {
       <div
         style={{
           fontSize: '11px',
-          color: '#64748b',
+          color: 'var(--text-muted)',
           textTransform: 'uppercase',
           letterSpacing: '0.5px',
           marginBottom: '8px'
@@ -27,16 +27,17 @@ export default function RunDetailSnapshot({ hasSnapshot }) {
           alignItems: 'center',
           gap: '8px',
           padding: '12px',
-          background: hasSnapshot ? '#22c55e15' : '#334155',
+          background: hasSnapshot ? 'var(--primary-muted)' : 'var(--bg-hover)',
           borderRadius: '8px',
-          border: hasSnapshot ? '1px solid #22c55e40' : '1px solid #475569'
+          border: hasSnapshot ? '1px solid var(--color-primary-border)' : '1px solid var(--border-default)'
         }}
       >
         <span style={{
           width: '24px',
           height: '24px',
           borderRadius: '50%',
-          background: hasSnapshot ? '#22c55e' : '#475569',
+          background: hasSnapshot ? 'var(--status-success)' : 'var(--border-medium)',
+          color: 'var(--bg-surface)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -45,7 +46,7 @@ export default function RunDetailSnapshot({ hasSnapshot }) {
         <span
           style={{
             fontSize: '13px',
-            color: hasSnapshot ? '#22c55e' : '#94a3b8',
+            color: hasSnapshot ? 'var(--status-success)' : 'var(--text-secondary)',
             fontWeight: '500'
           }}
         >

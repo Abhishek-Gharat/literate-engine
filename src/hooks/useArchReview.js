@@ -1,86 +1,149 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useRef } from 'react'
 import { REVIEW_SYSTEM_PROMPT } from '../utils/reviewBuilder.js'
+import { AI_GROUNDING_RULES, validateGroundedAnswer } from '../utils/aiContext.js'
+import {
+  callOpenRouter,
+  OPENROUTER_MODELS,
+  classifyAiError,
+  friendlyAiError,
+  getAvailableModels,
+  isModelAvailable,
+  isValidModel,
+} from '../utils/aiProvider.js'
+import { isAuthMode } from '../services/runtimeConfig.js'
+import { requestMediatedAi } from '../services/mediatedAiApi.js'
 
-// Same confirmed-working free models as the chat integration
-const FREE_MODELS = [
-  'meta-llama/llama-3.3-70b-instruct:free',
-  'meta-llama/llama-4-scout:free',
-  'meta-llama/llama-4-maverick:free',
-  'openrouter/free',
-]
-
-/**
- * useArchReview - Generates a one-click AI architecture review report
- * from a project digest via the OpenRouter integration.
- */
-export function useArchReview() {
+export function useArchReview(selectedModel = OPENROUTER_MODELS[0]) {
   const [report, setReport] = useState('')
+  const [validation, setValidation] = useState(null)
+  const [reviewMeta, setReviewMeta] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const requestRef = useRef(0)
+  const abortRef = useRef(null)
+  const lastRequestRef = useRef(null)
 
-  const generateReview = useCallback(async (apiKey, digest) => {
+  const cancelReview = useCallback(() => {
+    requestRef.current += 1
+    abortRef.current?.abort()
+    abortRef.current = null
+    setLoading(false)
+    setError('')
+  }, [])
+
+  const generateReview = useCallback(async (apiKey, { digest = '', context = {}, maxTokens = 1600 } = {}) => {
+    const mediated = isAuthMode()
+    const requestId = ++requestRef.current
+    const available = getAvailableModels()
+    const requestedModel = isValidModel(selectedModel) && isModelAvailable(selectedModel) ? selectedModel : (available[0] || OPENROUTER_MODELS[0])
+    lastRequestRef.current = { apiKey, digest, context, maxTokens }
+    abortRef.current?.abort()
+    const controller = new AbortController()
+    abortRef.current = controller
+    setError('')
+    setReport('')
+    setValidation(null)
+    setReviewMeta(null)
+    setLoading(true)
+
+    if (mediated) {
+      try {
+        const response = await requestMediatedAi({
+          workflow: 'review',
+          projectId: context.projectId || context.run?.projectId || null,
+          runId: context.run?.id || null,
+          model: requestedModel,
+          maxTokens,
+          files: Array.isArray(context.files) ? context.files : [],
+        }, controller.signal)
+        if (requestRef.current !== requestId || controller.signal.aborted) return
+        setReport(response.content)
+        setValidation(response.validation)
+        setReviewMeta({
+          model: response.model,
+          requestedModel: response.disclosure?.requestedModel || requestedModel,
+          actualModel: response.model,
+          truncated: Boolean(response.truncated),
+          warning: response.truncated ? 'Response truncated. Retry with a larger output budget.' : '',
+        })
+        setLoading(false)
+        abortRef.current = null
+        return
+      } catch (err) {
+        if (requestRef.current === requestId) {
+          setError(err.name === 'AbortError' ? '' : (err.message || 'AI request failed.'))
+          setLoading(false)
+          abortRef.current = null
+        }
+        return
+      }
+    }
     if (!apiKey) {
-      setError('API key required — add your OpenRouter key first')
+      setError('Add an OpenRouter API key in Settings first.')
+      setLoading(false)
+      abortRef.current = null
       return
     }
 
-    setError('')
-    setReport('')
-    setLoading(true)
+    const system = `${REVIEW_SYSTEM_PROMPT}\n\n${AI_GROUNDING_RULES}\nFor each important finding include: title, severity, affected canonical files, supporting evidence, why it matters, recommended improvement, and confidence. Deduplicate findings. Static metrics are estimates, never confirmed runtime behaviour.`
+    const userContent = `<repository-digest>\n${digest}\n</repository-digest>`
+    const messages = [{ role: 'system', content: system }, { role: 'user', content: userContent }]
+    const models = [requestedModel, ...getAvailableModels().filter((item) => item !== requestedModel && isModelAvailable(item))].slice(0, 3)
 
-    let success = false
-
-    for (const model of FREE_MODELS) {
+    let lastError = null
+    for (const model of models) {
       try {
-        const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${apiKey}`,
-            'Content-Type': 'application/json',
-            'HTTP-Referer': 'https://reactviz.app',
-            'X-Title': 'ReactViz'
-          },
-          body: JSON.stringify({
-            model,
-            messages: [
-              { role: 'system', content: REVIEW_SYSTEM_PROMPT },
-              { role: 'user', content: digest }
-            ],
-            max_tokens: 1600,
-            stream: false
-          })
+        const response = await callOpenRouter({ apiKey, messages, model, maxTokens, signal: controller.signal })
+        if (requestRef.current !== requestId || controller.signal.aborted) return
+        const fallbackUsed = model !== requestedModel
+        setReport(response.content)
+        setValidation(validateGroundedAnswer(response.content, { nodes: context.nodes || [], run: context.run || null }))
+        setReviewMeta({
+          model: response.model,
+          requestedModel,
+          actualModel: response.actualModel,
+          fallbackUsed,
+          modelNotice: fallbackUsed ? `Fallback model used: ${response.actualModel}` : '',
+          truncated: Boolean(response.truncated),
+          finishReason: response.finishReason,
+          warning: response.truncated ? 'Response truncated. Retry with a larger output budget.' : '',
         })
-
-        if (res.status === 429 || res.status === 404 || res.status === 400) {
-          continue
+        setLoading(false)
+        abortRef.current = null
+        return
+      } catch (err) {
+        const kind = err?.kind || classifyAiError(err)
+        if (kind === 'cancelled' || kind === 'invalid-key' || requestRef.current !== requestId) {
+          if (requestRef.current === requestId && kind !== 'cancelled') setError(friendlyAiError(kind))
+          break
         }
-
-        if (!res.ok) continue
-
-        const data = await res.json()
-        const reply = data?.choices?.[0]?.message?.content
-        if (!reply) continue
-
-        setReport(reply)
-        success = true
-        break
-      } catch {
-        continue
+        lastError = kind
       }
     }
-
-    if (!success) {
-      setError('No free model was available — try again shortly or use a paid key')
+    if (requestRef.current === requestId) {
+      setError(friendlyAiError(lastError || 'unknown'))
+      setLoading(false)
+      abortRef.current = null
     }
+  }, [selectedModel])
 
-    setLoading(false)
-  }, [])
+  const retry = useCallback(() => {
+    const previous = lastRequestRef.current
+    if (!previous) return
+    generateReview(previous.apiKey, { ...previous, maxTokens: previous.maxTokens * 2 })
+  }, [generateReview])
 
   const resetReview = useCallback(() => {
+    requestRef.current += 1
+    abortRef.current?.abort()
+    abortRef.current = null
+    lastRequestRef.current = null
     setReport('')
+    setValidation(null)
+    setReviewMeta(null)
     setError('')
     setLoading(false)
   }, [])
 
-  return { report, loading, error, generateReview, resetReview }
+  return { report, validation, reviewMeta, loading, error, generateReview, resetReview, cancelReview, retry }
 }

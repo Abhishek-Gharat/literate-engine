@@ -1,15 +1,18 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import GraphCanvas from '../GraphCanvas'
-import StatsDisplay from '../StatBadge'
+import { StatsDisplay } from '../StatBadge'
 import { getRun } from '../../services/runsApi'
+import { resolveShare } from '../../services/sharesApi'
+import { isAuthMode } from '../../services/runtimeConfig.js'
 import { adaptAnalysisToGraph } from '../../utils/graphAdapter'
 
 /**
  * ShareViewer - Public read-only view of a single saved run,
  * rendered at /share/:runId without any project context.
  */
-export default function ShareViewer({ runId }) {
+export default function ShareViewer({ runId, token = null }) {
   const [state, setState] = useState({ status: 'loading', run: null })
+  const generationRef = useRef(0)
 
   const graph = useMemo(() => {
     if (!state.run?.snapshot?.nodes) return null
@@ -22,63 +25,90 @@ export default function ShareViewer({ runId }) {
   }, [state.run])
 
   useEffect(() => {
+    const generation = ++generationRef.current
     let cancelled = false
-    getRun(runId)
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null
+    const isCurrent = () => !cancelled && generationRef.current === generation
+    const loader = token && isAuthMode() ? resolveShare(token, controller?.signal) : getRun(runId)
+    queueMicrotask(() => {
+      if (isCurrent()) setState({ status: 'loading', run: null })
+    })
+    loader
       .then((run) => {
-        if (!cancelled) setState({ status: 'ready', run })
+        if (isCurrent()) {
+          setState({ status: 'ready', run: { ...run, depMap: run.depMap || run.snapshot?.depMap || {} } })
+        }
       })
       .catch(() => {
-        if (!cancelled) setState({ status: 'error', run: null })
+        if (isCurrent()) setState({ status: 'error', run: null })
       })
     return () => {
       cancelled = true
+      controller?.abort()
     }
-  }, [runId])
+  }, [runId, token])
 
   return (
     <div style={{
       display: 'flex',
       flexDirection: 'column',
       height: '100vh',
-      background: '#0a0a0a',
-      color: '#f5f5f5',
+      background: 'var(--bg-main)',
+      color: 'var(--text-primary)',
       fontFamily: "'Inter', system-ui, -apple-system, sans-serif",
       overflow: 'hidden'
     }}>
       <header style={{
-        height: '48px',
+        height: '56px',
         flexShrink: 0,
-        background: '#111111',
-        borderBottom: '1px solid rgba(255,255,255,0.12)',
+        background: 'var(--bg-surface)',
+        borderBottom: '1px solid var(--border-default)',
         display: 'flex',
         alignItems: 'center',
-        padding: '0 20px',
+        padding: '0 18px',
         gap: '16px'
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
           <div style={{
-            width: '26px', height: '26px',
-            background: 'linear-gradient(135deg, #e2e2e2, #b0b0b0)',
-            borderRadius: '7px',
+            width: '24px', height: '24px',
+            background: '#e9f1f2',
+            borderRadius: '6px',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontSize: '13px'
-          }}>⚡</div>
-          <span style={{ fontWeight: '600', fontSize: '15px' }}>ReactViz</span>
-          <span style={{ color: 'rgba(255,255,255,0.35)', fontSize: '12px' }}>
-            shared architecture · read-only
+            color: 'var(--color-primary)',
+            flexShrink: 0
+          }}>
+            <svg width="14" height="14" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <circle cx="4.5" cy="4.5" r="2" stroke="currentColor" strokeWidth="1.6" />
+              <circle cx="13.5" cy="9" r="2" stroke="currentColor" strokeWidth="1.6" />
+              <circle cx="4.5" cy="13.5" r="2" stroke="currentColor" strokeWidth="1.6" />
+              <path d="M6.4 5.4L11.6 8.1M6.4 12.6L11.6 9.9" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+            </svg>
+          </div>
+          <span style={{ fontWeight: '700', fontSize: '14px', letterSpacing: '-0.015em' }}>ReactViz</span>
+          {state.run?.id && <span data-testid="shared-run-id" style={{ color: 'var(--text-muted)', fontSize: '11px' }}>{state.run.id}</span>}
+          <span style={{ color: 'var(--text-muted)', fontSize: '12px' }}>
+            {token && isAuthMode()
+              ? 'private share link · read-only · expires and can be revoked by its owner'
+              : 'shared architecture · read-only · anyone with this link can view it'}
           </span>
         </div>
 
         <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '10px' }}>
-          {state.run?.stats && <StatsDisplay stats={state.run.stats} />}
+          {state.run && (
+            state.run.stats
+              ? <StatsDisplay stats={state.run.stats} />
+              : <span style={{ color: 'var(--text-muted)', fontSize: '11px' }}>
+                  Statistics unavailable for this snapshot
+                </span>
+          )}
           <a
             href="/"
             style={{
               padding: '5px 12px',
-              background: '#ffffff',
+              background: 'var(--accent-default)',
               border: 'none',
               borderRadius: '6px',
-              color: '#000000',
+              color: 'var(--bg-surface)',
               fontSize: '11px',
               fontWeight: '700',
               textDecoration: 'none'
@@ -92,7 +122,7 @@ export default function ShareViewer({ runId }) {
           <div style={{
             height: '100%',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            color: '#94a3b8', fontSize: '14px'
+            color: 'var(--text-secondary)', fontSize: '14px'
           }}>Loading shared run…</div>
         )}
         {state.status === 'error' && (
@@ -101,16 +131,15 @@ export default function ShareViewer({ runId }) {
             display: 'flex', flexDirection: 'column',
             alignItems: 'center', justifyContent: 'center', gap: '12px'
           }}>
-            <div style={{ fontSize: '28px' }}>🔗</div>
-            <div style={{ color: '#f87171', fontSize: '14px' }}>
-              This shared run could not be found.
+            <div style={{ color: 'var(--status-error)', fontSize: '14px', fontWeight: 500 }}>
+              {token && isAuthMode() ? 'This share link is invalid, expired or revoked.' : 'This shared run could not be found.'}
             </div>
             <a href="/" style={{
               padding: '8px 16px',
-              background: '#1a1a1a',
-              border: '1px solid rgba(255,255,255,0.15)',
+              background: 'var(--bg-surface)',
+              border: '1px solid var(--border-light)',
               borderRadius: '7px',
-              color: '#ededed',
+              color: 'var(--text-primary)',
               fontSize: '12px',
               fontWeight: '600',
               textDecoration: 'none'
@@ -130,7 +159,7 @@ export default function ShareViewer({ runId }) {
             <div style={{
               height: '100%',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              color: '#94a3b8', fontSize: '14px'
+              color: 'var(--text-secondary)', fontSize: '14px'
             }}>This run has no graph data.</div>
           )
         )}

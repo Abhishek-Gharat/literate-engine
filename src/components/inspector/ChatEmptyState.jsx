@@ -26,7 +26,7 @@ export default function ChatEmptyState({ hasNode, onQuickSend }) {
     }}>
       <div style={{ fontSize: '28px' }}>🧠</div>
       <div style={{
-        color: '#a1a1a1',
+        color: 'var(--text-secondary)',
         fontSize: '13px',
         textAlign: 'center',
         lineHeight: '1.6'
@@ -44,10 +44,10 @@ export default function ChatEmptyState({ hasNode, onQuickSend }) {
             onClick={() => onQuickSend(chip)}
             style={{
               padding: '9px 12px',
-              background: '#1a1a1a',
-              border: '1px solid rgba(255,255,255,0.12)',
+              background: 'var(--bg-surface)',
+              border: '1px solid var(--border-default)',
               borderRadius: '8px',
-              color: '#a1a1a1',
+              color: 'var(--text-secondary)',
               cursor: 'pointer',
               fontSize: '12px',
               textAlign: 'left',
@@ -55,14 +55,14 @@ export default function ChatEmptyState({ hasNode, onQuickSend }) {
               transition: 'all 0.15s'
             }}
             onMouseEnter={e => {
-              e.currentTarget.style.borderColor = 'rgba(255,255,255,0.3)'
-              e.currentTarget.style.color = '#ffffff'
-              e.currentTarget.style.background = 'rgba(255,255,255,0.05)'
+              e.currentTarget.style.borderColor = 'var(--border-medium)'
+              e.currentTarget.style.color = 'var(--text-primary)'
+              e.currentTarget.style.background = 'var(--bg-hover)'
             }}
             onMouseLeave={e => {
-              e.currentTarget.style.borderColor = 'rgba(255,255,255,0.12)'
-              e.currentTarget.style.color = '#a1a1a1'
-              e.currentTarget.style.background = '#1a1a1a'
+              e.currentTarget.style.borderColor = 'var(--border-default)'
+              e.currentTarget.style.color = 'var(--text-secondary)'
+              e.currentTarget.style.background = 'var(--bg-surface)'
             }}
           >{chip}</button>
         ))}

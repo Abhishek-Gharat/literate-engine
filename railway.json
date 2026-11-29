@@ -11,6 +11,15 @@
       "interval": 10000,
       "timeout": 5000,
       "path": "/health"
+    },
+    "variables": {
+      "NODE_ENV": "production",
+      "REACTVIZ_AUTH_MODE": "authenticated",
+      "AUTH_PROVIDER": "workos",
+      "AUTH_COOKIE_SECURE": "true",
+      "AUTH_COOKIE_SAME_SITE": "lax",
+      "TRUST_PROXY": "1",
+      "DATA_DIR": "/app/data"
     }
   },
   "volumes": [

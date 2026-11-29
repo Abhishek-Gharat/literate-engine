@@ -1,3 +1,4 @@
+
 // Tiny test component for e2e testing
 import React from 'react';
 

@@ -37,12 +37,17 @@ export function useGraphBuilder() {
     setRunId(null)
 
     try {
-      // Always attempt backend analysis first (works via relative /api or configured API_URL)
+      // The demo project is synthetic and has no backend record; never send it
+      // to the API (it would return 400 before falling back anyway).
+      const isDemoProject = projectId === 'demo-project'
       let analysis
       try {
+        if (isDemoProject) throw new Error('Demo project uses local analysis')
         analysis = await analyzeFilesWithApi(files, projectId)
       } catch (apiError) {
-        console.warn('API analysis failed or unavailable, falling back to local analysis:', apiError.message)
+        if (!isDemoProject) {
+          console.warn('API analysis failed or unavailable, falling back to local analysis:', apiError.message)
+        }
         if (!localFallbackEnabled()) {
           throw apiError
         }
